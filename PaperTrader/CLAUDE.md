@@ -1,0 +1,23 @@
+# App target
+
+SwiftUI views, view models, navigation, and the Data folder (repositories that combine Market and Persistence). It wires the packages together. Nothing is off limits here.
+
+## Rules
+- One folder per feature, with `FeatureView.swift` and `FeatureViewModel.swift` together.
+- A view owns its view model with `@State` and an explicit init. No logic in `body`.
+- View models are `final class`, `@MainActor` on the whole class, and `@Observable`. Injected dependencies are marked `@ObservationIgnored`. Functions go in extensions, enums at the bottom of the type.
+- Property order: injected dependencies, observed state (`var`), `let`, private state.
+- A screen's data state is one `ViewState` enum (loading, success, empty, error). No loose `isLoading` booleans.
+- Every user event is an `Action` enum handled by one `onAction(_:) async`. Tests call actions.
+- Sheets and alerts are optional enum properties on the view model.
+- Intervals, order sides and error reasons are enums, and user-facing text lives on the enum.
+- Dependencies come in through initializers, typed as protocols. One composition root builds the real objects; tests build the same objects with fakes. Shared objects, such as the price feed and the database owner, are created once there.
+- A load started by the screen uses `.task(id:)`. A view-model load keeps a task handle, cancels the previous one, and checks for cancellation after each `await`.
+- Every screen supports pull to refresh with `.refreshable`. It reloads REST data only; the live price already arrives by itself.
+- The UI reads the live price at most every 250 ms. Buy and Sell read the freshest price from Market directly.
+- Text uses system styles and a String Catalog, with no hardcoded user-facing text. Use leading and trailing. Use one shared number and date formatter.
+- Up and down use an arrow or a sign as well as colour. Every control has an accessibility label, and a disabled Buy or Sell says why.
+
+## Testing
+- View models get tests after the code: call `onAction` and assert the state, including loading then loaded and the error path. These tests are `@MainActor`.
+- UI, the chart and polish are checked by running the app.

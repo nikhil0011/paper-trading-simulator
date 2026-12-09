@@ -1,0 +1,43 @@
+# Paper Trading Simulator
+
+Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, strict concurrency.
+
+## Commands
+- Enable the Git hooks once per clone: `sh scripts/setup-hooks.sh`
+- Test one package: `cd Packages/<Name> && swift test`
+- Build the app: `xcodebuild build -project PaperTrader.xcodeproj -scheme PaperTrader -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
+- After editing `project.yml`: `xcodegen generate`
+- Everything the pre-push hook runs: `bash .githooks/pre-push`
+
+## Architecture
+- MVVM screens, repositories for data, adapters around anything external.
+- Four local packages. Dependencies point only downward: Model at the bottom, then Engine, Persistence and Market, then the app target.
+- The app target holds views, view models and a Data folder of repositories that combine Market and Persistence.
+- Each package and the app folder has its own `CLAUDE.md`: what it owns, what it must not import, how it is tested.
+
+## Money
+- Amounts are `Decimal`. `Double` only when handing values to Swift Charts.
+- Rounding lives only in `Money`, with the rounding mode named explicitly.
+- The balances are `usdBalance` and `btcBalance`. Do not call the BTC amount a "position".
+
+## Rules
+- Test first for Model, Engine and Market rules: write the failing test, see it fail, make it pass. Name tests as behaviours. Persistence and view models get tests after the code. UI, chart and polish are checked by running the app.
+- Strict concurrency stays on. No detached tasks. No `@unchecked Sendable` without a comment saying why.
+- Log with `Logger`, never `print`. Never log balances, order details or payloads.
+- Throw typed errors. Never `fatalError`.
+- Do not add a third-party package without asking. Dependencies are passed in through initializers, behind protocols.
+- Secrets live in local uncommitted config, never in source.
+
+## Commits
+- Format `type(scope): subject`, subject up to 72 characters, imperative.
+- Types: feat, fix, chore, test, docs, refactor. Scopes: model, engine, persistence, market, ui, app, repo, docs.
+- No AI attribution: no Co-Authored-By trailer, no "Generated with" line, no session links.
+- No reference to any previous employer anywhere: no names, code, paths, comments or links.
+- The hooks in `.githooks` enforce this locally. They can be skipped, so do not rely on them.
+
+## Working rules
+- Every changed line traces to the request. No adjacent clean-up.
+- If uncertain, ask. Present the interpretations instead of picking one silently.
+- Match the existing style.
+- Remove only what your own change orphans. Mention other dead code.
+- A bug caused by a non-obvious pattern gets one line in the relevant module file.
