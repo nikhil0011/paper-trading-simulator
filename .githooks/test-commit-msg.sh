@@ -9,9 +9,15 @@ trap 'rm -rf "$tmp"' EXIT
 pass=0
 fail=0
 
+# The hook reads the banned-words file of the repo it runs in, so run it in a scratch repo
+# with fake words. The real list is never used here.
+repo="$tmp/repo"
+git init -q "$repo"
+printf 'forbiddenword\nsecondword\n' > "$repo/.git/info/banned-words.txt"
+
 run_hook() {
     printf '%s' "$1" > "$tmp/msg"
-    sh "$hook" "$tmp/msg" > /dev/null 2> "$tmp/err"
+    (cd "$repo" && sh "$hook" "$tmp/msg" > /dev/null 2> "$tmp/err")
     code=$?
 }
 
@@ -93,6 +99,27 @@ rejects "claude.ai link"          "feat(app): add a screen
 https://claude.ai/code/session_123
 "
 rejects "empty message"           ""
+
+# --- banned words (fake list in the scratch repo)
+rejects "banned word in subject"  "feat(app): add forbiddenword screen
+"
+rejects "banned word in body"     "feat(app): add a screen
+
+This was copied from secondword.
+"
+rejects "banned word uppercase"   "feat(app): add FORBIDDENWORD screen
+"
+if grep -iq 'forbiddenword\|secondword' "$tmp/err"; then
+    fail=$((fail + 1)); echo "FAIL: the error output repeats a banned word"
+else pass=$((pass + 1)); fi
+
+mv "$repo/.git/info/banned-words.txt" "$tmp/banned-saved"
+accepts "no banned-words file"    "feat(app): add forbiddenword screen
+"
+: > "$repo/.git/info/banned-words.txt"
+accepts "empty banned-words file" "feat(app): add forbiddenword screen
+"
+mv "$tmp/banned-saved" "$repo/.git/info/banned-words.txt"
 
 echo "passed: $pass, failed: $fail"
 [ "$fail" -eq 0 ]

@@ -2,7 +2,8 @@
 # commit-msg hook: enforces the commit message convention.
 #   type(scope): subject   (subject up to 72 characters)
 # Also rejects AI attribution: Co-Authored-By trailers, "Generated with" lines,
-# claude.ai / claude.com links and the word "Claude" (the file name CLAUDE.md is allowed).
+# claude.ai / claude.com links and the word "Claude" (the file name CLAUDE.md is allowed),
+# and any banned word from the local file .git/info/banned-words.txt.
 
 types='feat|fix|chore|test|docs|refactor'
 scopes='model|engine|persistence|market|ui|app|repo|docs'
@@ -40,6 +41,21 @@ if printf '%s\n' "$message" | grep -Eiq 'claude\.(ai|com)'; then
 fi
 if printf '%s\n' "$message" | sed 's/CLAUDE\.md//g' | grep -iq 'claude'; then
     reject "remove the word 'Claude' (only the file name CLAUDE.md is allowed)"
+fi
+
+# Banned words come from the local, untracked file .git/info/banned-words.txt.
+# The message may not contain any of them. Only line numbers are printed, never the match.
+banned_file=$(git rev-parse --git-path info/banned-words.txt 2>/dev/null)
+if [ -n "$banned_file" ] && [ -f "$banned_file" ]; then
+    words=$(mktemp)
+    grep -v '^[[:space:]]*$' "$banned_file" > "$words"
+    if [ -s "$words" ]; then
+        lines=$(printf '%s\n' "$message" | grep -iFnf "$words" | cut -d: -f1 | tr '\n' ' ')
+        if [ -n "$lines" ]; then
+            reject "banned word in the message, line(s): $lines"
+        fi
+    fi
+    rm -f "$words"
 fi
 
 exit "$errors"
