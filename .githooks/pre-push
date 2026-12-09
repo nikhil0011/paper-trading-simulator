@@ -1,0 +1,50 @@
+#!/bin/bash
+# pre-push hook: refuses a push unless everything builds and passes.
+#   1. the hook test scripts in .githooks/test-*.sh
+#   2. `swift test` in every package under Packages/
+#   3. an unsigned build of the app for a generic iOS Simulator
+# It checks your working folder, which is what you have on disk, not only the pushed commits.
+# Skip once with: git push --no-verify
+
+root=$(git rev-parse --show-toplevel) || exit 1
+cd "$root" || exit 1
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+
+if [ -n "$(git status --porcelain)" ]; then
+    echo "pre-push: warning: uncommitted changes; the checks run on your working folder" >&2
+fi
+
+# step "label" command...  Runs one check, stops the push at the first failure.
+step() {
+    local label=$1
+    shift
+    if "$@" > "$log" 2>&1; then
+        echo "pre-push: passed: $label"
+    else
+        echo "pre-push: FAILED: $label" >&2
+        tail -n 20 "$log" >&2
+        echo "pre-push: push refused. Fix the failure, or skip once with --no-verify (not recommended)." >&2
+        exit 1
+    fi
+}
+
+for script in .githooks/test-*.sh; do
+    [ -f "$script" ] || continue
+    step "$(basename "$script")" bash "$script"
+done
+
+for manifest in Packages/*/Package.swift; do
+    [ -f "$manifest" ] || continue
+    package=$(dirname "$manifest")
+    step "$(basename "$package") tests" bash -c 'cd "$1" && swift test' _ "$package"
+done
+
+for project in *.xcodeproj; do
+    [ -e "$project" ] || continue
+    name=${project%.xcodeproj}
+    step "$name app build" xcodebuild build -project "$project" -scheme "$name" \
+        -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
+done
+
+exit 0
