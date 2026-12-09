@@ -37,3 +37,17 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: PaperTrader
+    scheme:
+      testTargets: [PaperTraderTests]
+  PaperTraderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [PaperTraderTests]
+    dependencies:
+      - target: PaperTrader
+      - package: Factory
+        product: FactoryTesting
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.papertrader.simulator.tests
+        GENERATE_INFOPLIST_FILE: YES

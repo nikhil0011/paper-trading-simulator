@@ -9,24 +9,48 @@
 /* Begin PBXBuildFile section */
 		225FDAABD6B91DE58AFFCA78 /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 1492A0FAF6E94BA1F280CEE0 /* Persistence */; };
 		343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */ = {isa = PBXBuildFile; fileRef = B670D1944B0A18EDD5890021 /* CLAUDE.md */; };
+		4C23B2F694FEDE989B7CCCC9 /* ContainerIsolationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */; };
 		5D39B747E85CEEF742575F0D /* Engine in Frameworks */ = {isa = PBXBuildFile; productRef = 0F68D77C79E2BA4A47FADDCB /* Engine */; };
+		9E195BE73537AF2B07E27AD6 /* Container+Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72189A717678D1621C5DB7A /* Container+Services.swift */; };
 		B2B8D098E3454466C505E12A /* Factory in Frameworks */ = {isa = PBXBuildFile; productRef = 9E45A7EAFD6F865B4A1E1FBD /* Factory */; };
+		B329EF1EDA28A134F426FEC9 /* FactoryTesting in Frameworks */ = {isa = PBXBuildFile; productRef = D94C8CF1F2A02C0424D89FAF /* FactoryTesting */; };
 		B35AF923E2A3327E0BAEBFE1 /* Market in Frameworks */ = {isa = PBXBuildFile; productRef = EEDE6CBCCE37030A7DBC7058 /* Market */; };
 		B6ABA2E293551A0753E3B6FF /* Model in Frameworks */ = {isa = PBXBuildFile; productRef = F84AC57C627385AB617999DD /* Model */; };
 		D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		F9A5710C2535DF7C573B6ECC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 798FA11BC059A19B8135C0F0 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 222592CC173861C93115B035;
+			remoteInfo = PaperTrader;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		13E5408215DACE822E007398 /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Engine; path = Packages/Engine; sourceTree = SOURCE_ROOT; };
 		16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperTraderApp.swift; sourceTree = "<group>"; };
 		6E1020B5159C794584768900 /* PaperTrader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperTrader.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerIsolationTests.swift; sourceTree = "<group>"; };
+		ACDCBA78BB5137749E80B095 /* PaperTraderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaperTraderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B670D1944B0A18EDD5890021 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
+		E72189A717678D1621C5DB7A /* Container+Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Container+Services.swift"; sourceTree = "<group>"; };
 		FA198D8D0AAB0B45FEB1E041 /* Market */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Market; path = Packages/Market; sourceTree = SOURCE_ROOT; };
 		FC467A9F8414319DC25944FD /* Model */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Model; path = Packages/Model; sourceTree = SOURCE_ROOT; };
 		FE6C0403A467F3A896B7B91E /* Persistence */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Persistence; path = Packages/Persistence; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		1D44F039BB337FBD77FD594C /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B329EF1EDA28A134F426FEC9 /* FactoryTesting in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		C05C4AFC2CC0F95AD31D4DCB /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -42,11 +66,28 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		097436A10BEA48FBCE95DC5C /* PaperTraderTests */ = {
+			isa = PBXGroup;
+			children = (
+				A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */,
+			);
+			path = PaperTraderTests;
+			sourceTree = "<group>";
+		};
+		27685F4F4DE74293FCD71D46 /* Dependencies */ = {
+			isa = PBXGroup;
+			children = (
+				E72189A717678D1621C5DB7A /* Container+Services.swift */,
+			);
+			path = Dependencies;
+			sourceTree = "<group>";
+		};
 		41A47D578F9C704A677E5D0C = {
 			isa = PBXGroup;
 			children = (
 				6E92408E06F3D12D333BE1BF /* Packages */,
 				90FA6C08928E7F0E5ADED5F4 /* PaperTrader */,
+				097436A10BEA48FBCE95DC5C /* PaperTraderTests */,
 				538B8106A13DEEBC14CFC6AC /* Products */,
 			);
 			sourceTree = "<group>";
@@ -55,6 +96,7 @@
 			isa = PBXGroup;
 			children = (
 				6E1020B5159C794584768900 /* PaperTrader.app */,
+				ACDCBA78BB5137749E80B095 /* PaperTraderTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -75,6 +117,7 @@
 			children = (
 				B670D1944B0A18EDD5890021 /* CLAUDE.md */,
 				16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */,
+				27685F4F4DE74293FCD71D46 /* Dependencies */,
 			);
 			path = PaperTrader;
 			sourceTree = "<group>";
@@ -82,6 +125,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		1F06023E5C48B5147D84CE62 /* PaperTraderTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F820A504252784A0751C5F63 /* Build configuration list for PBXNativeTarget "PaperTraderTests" */;
+			buildPhases = (
+				99204E4D0117824C8154DC19 /* Sources */,
+				1D44F039BB337FBD77FD594C /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D7B1A49FF2957B3430577655 /* PBXTargetDependency */,
+			);
+			name = PaperTraderTests;
+			packageProductDependencies = (
+				D94C8CF1F2A02C0424D89FAF /* FactoryTesting */,
+			);
+			productName = PaperTraderTests;
+			productReference = ACDCBA78BB5137749E80B095 /* PaperTraderTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 		222592CC173861C93115B035 /* PaperTrader */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2E80579E75FA446EDEEC596F /* Build configuration list for PBXNativeTarget "PaperTrader" */;
@@ -115,6 +178,9 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					1F06023E5C48B5147D84CE62 = {
+						ProvisioningStyle = Automatic;
+					};
 					222592CC173861C93115B035 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -142,6 +208,7 @@
 			projectRoot = "";
 			targets = (
 				222592CC173861C93115B035 /* PaperTrader */,
+				1F06023E5C48B5147D84CE62 /* PaperTraderTests */,
 			);
 		};
 /* End PBXProject section */
@@ -158,15 +225,32 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		99204E4D0117824C8154DC19 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4C23B2F694FEDE989B7CCCC9 /* ContainerIsolationTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F2B6FF20F7C31883CA665BFF /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				9E195BE73537AF2B07E27AD6 /* Container+Services.swift in Sources */,
 				D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D7B1A49FF2957B3430577655 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 222592CC173861C93115B035 /* PaperTrader */;
+			targetProxy = F9A5710C2535DF7C573B6ECC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		3E1D60001A16991239F9C771 /* Debug */ = {
@@ -292,6 +376,40 @@
 			};
 			name = Release;
 		};
+		9FA0DEAD10D0B6B3A4C9060F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.papertrader.simulator.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PaperTrader.app/PaperTrader";
+			};
+			name = Release;
+		};
+		A613EB8D813C58FB43EE5D26 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.papertrader.simulator.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/PaperTrader.app/PaperTrader";
+			};
+			name = Debug;
+		};
 		C390E64AC7E3B012B2FD214C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -349,6 +467,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		F820A504252784A0751C5F63 /* Build configuration list for PBXNativeTarget "PaperTraderTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A613EB8D813C58FB43EE5D26 /* Debug */,
+				9FA0DEAD10D0B6B3A4C9060F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -394,6 +521,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BF11908C3C23BF00AA436625 /* XCRemoteSwiftPackageReference "Factory" */;
 			productName = Factory;
+		};
+		D94C8CF1F2A02C0424D89FAF /* FactoryTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BF11908C3C23BF00AA436625 /* XCRemoteSwiftPackageReference "Factory" */;
+			productName = FactoryTesting;
 		};
 		EEDE6CBCCE37030A7DBC7058 /* Market */ = {
 			isa = XCSwiftPackageProductDependency;

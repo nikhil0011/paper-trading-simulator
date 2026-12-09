@@ -6,6 +6,7 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 - Enable the Git hooks once per clone: `sh scripts/setup-hooks.sh`
 - Test one package: `cd Packages/<Name> && swift test`
 - Build the app: `xcodebuild build -project PaperTrader.xcodeproj -scheme PaperTrader -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
+- Test the app (use any installed iPhone simulator): `xcodebuild test -project PaperTrader.xcodeproj -scheme PaperTrader -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO`
 - After editing `project.yml`: `xcodegen generate`
 - Everything the pre-push hook runs: `bash .githooks/pre-push`
 
@@ -23,7 +24,7 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 ## Rules
 - Test first for Model, Engine and Market rules: write the failing test, see it fail, make it pass. Name tests as behaviours. Persistence and view models get tests after the code. UI, chart and polish are checked by running the app.
 - Strict concurrency stays on. No detached tasks. No `@unchecked Sendable` without a comment saying why.
-- Log with `Logger`, never `print`. Never log balances, order details or payloads.
+- Log with a `Logger` made by `makeLogger(category:)` from Model, with the module name as the category. Never `print`. Never log balances, order details or payloads.
 - Throw typed errors. Never `fatalError`.
 - Factory is the only third-party package, pinned to an exact version, and only the app target imports it. Do not add another package without asking. The four packages take dependencies through initializers, behind protocols.
 - Secrets live in local uncommitted config, never in source.
