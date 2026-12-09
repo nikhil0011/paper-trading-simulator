@@ -11,7 +11,7 @@ SwiftUI views, view models, navigation, and the Data folder (repositories that c
 - Every user event is an `Action` enum handled by one `onAction(_:) async`. Tests call actions.
 - Sheets and alerts are optional enum properties on the view model.
 - Intervals, order sides and error reasons are enums, and user-facing text lives on the enum.
-- Dependencies come in through initializers, typed as protocols. One composition root builds the real objects; tests build the same objects with fakes. Shared objects, such as the price feed and the database owner, are created once there.
+- Dependencies are registered in one Factory `Container` extension and read with `@Injected`, marked `@ObservationIgnored` in `@Observable` classes. Services are typed as protocols. Shared objects, such as the price feed and the database owner, use the `.singleton` scope.
 - A load started by the screen uses `.task(id:)`. A view-model load keeps a task handle, cancels the previous one, and checks for cancellation after each `await`.
 - Every screen supports pull to refresh with `.refreshable`. It reloads REST data only; the live price already arrives by itself.
 - The UI reads the live price at most every 250 ms. Buy and Sell read the freshest price from Market directly.
@@ -19,5 +19,6 @@ SwiftUI views, view models, navigation, and the Data folder (repositories that c
 - Up and down use an arrow or a sign as well as colour. Every control has an accessibility label, and a disabled Buy or Sell says why.
 
 ## Testing
+- Every test suite that touches the container carries `@Suite(.container)`. Without it, parallel tests leak overrides into each other (measured: 39 of 40 cases).
 - View models get tests after the code: call `onAction` and assert the state, including loading then loaded and the error path. These tests are `@MainActor`.
 - UI, the chart and polish are checked by running the app.

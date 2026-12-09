@@ -25,7 +25,7 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 - Strict concurrency stays on. No detached tasks. No `@unchecked Sendable` without a comment saying why.
 - Log with `Logger`, never `print`. Never log balances, order details or payloads.
 - Throw typed errors. Never `fatalError`.
-- Do not add a third-party package without asking. Dependencies are passed in through initializers, behind protocols.
+- Factory is the only third-party package, pinned to an exact version, and only the app target imports it. Do not add another package without asking. The four packages take dependencies through initializers, behind protocols.
 - Secrets live in local uncommitted config, never in source.
 
 ## Commits

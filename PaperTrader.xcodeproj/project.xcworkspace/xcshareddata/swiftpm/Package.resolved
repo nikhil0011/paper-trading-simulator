@@ -1,0 +1,15 @@
+{
+  "originHash" : "a5fe1ef4097850d765992d8c91ac2a04a21875d8dbfb0e8d3bcd093bee8db7aa",
+  "pins" : [
+    {
+      "identity" : "factory",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/hmlongco/Factory.git",
+      "state" : {
+        "revision" : "f1e35a1672fcb71a40ef6b7aaf1ea38a458c4485",
+        "version" : "2.4.12"
+      }
+    }
+  ],
+  "version" : 3
+}

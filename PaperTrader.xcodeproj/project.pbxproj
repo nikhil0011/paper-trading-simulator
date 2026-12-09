@@ -8,7 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		225FDAABD6B91DE58AFFCA78 /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 1492A0FAF6E94BA1F280CEE0 /* Persistence */; };
+		343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */ = {isa = PBXBuildFile; fileRef = B670D1944B0A18EDD5890021 /* CLAUDE.md */; };
 		5D39B747E85CEEF742575F0D /* Engine in Frameworks */ = {isa = PBXBuildFile; productRef = 0F68D77C79E2BA4A47FADDCB /* Engine */; };
+		B2B8D098E3454466C505E12A /* Factory in Frameworks */ = {isa = PBXBuildFile; productRef = 9E45A7EAFD6F865B4A1E1FBD /* Factory */; };
 		B35AF923E2A3327E0BAEBFE1 /* Market in Frameworks */ = {isa = PBXBuildFile; productRef = EEDE6CBCCE37030A7DBC7058 /* Market */; };
 		B6ABA2E293551A0753E3B6FF /* Model in Frameworks */ = {isa = PBXBuildFile; productRef = F84AC57C627385AB617999DD /* Model */; };
 		D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */; };
@@ -18,6 +20,7 @@
 		13E5408215DACE822E007398 /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Engine; path = Packages/Engine; sourceTree = SOURCE_ROOT; };
 		16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperTraderApp.swift; sourceTree = "<group>"; };
 		6E1020B5159C794584768900 /* PaperTrader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperTrader.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B670D1944B0A18EDD5890021 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
 		FA198D8D0AAB0B45FEB1E041 /* Market */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Market; path = Packages/Market; sourceTree = SOURCE_ROOT; };
 		FC467A9F8414319DC25944FD /* Model */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Model; path = Packages/Model; sourceTree = SOURCE_ROOT; };
 		FE6C0403A467F3A896B7B91E /* Persistence */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Persistence; path = Packages/Persistence; sourceTree = SOURCE_ROOT; };
@@ -32,6 +35,7 @@
 				5D39B747E85CEEF742575F0D /* Engine in Frameworks */,
 				225FDAABD6B91DE58AFFCA78 /* Persistence in Frameworks */,
 				B35AF923E2A3327E0BAEBFE1 /* Market in Frameworks */,
+				B2B8D098E3454466C505E12A /* Factory in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,6 +73,7 @@
 		90FA6C08928E7F0E5ADED5F4 /* PaperTrader */ = {
 			isa = PBXGroup;
 			children = (
+				B670D1944B0A18EDD5890021 /* CLAUDE.md */,
 				16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */,
 			);
 			path = PaperTrader;
@@ -82,6 +87,7 @@
 			buildConfigurationList = 2E80579E75FA446EDEEC596F /* Build configuration list for PBXNativeTarget "PaperTrader" */;
 			buildPhases = (
 				F2B6FF20F7C31883CA665BFF /* Sources */,
+				0549531713509A07984F2213 /* Resources */,
 				C05C4AFC2CC0F95AD31D4DCB /* Frameworks */,
 			);
 			buildRules = (
@@ -94,6 +100,7 @@
 				0F68D77C79E2BA4A47FADDCB /* Engine */,
 				1492A0FAF6E94BA1F280CEE0 /* Persistence */,
 				EEDE6CBCCE37030A7DBC7058 /* Market */,
+				9E45A7EAFD6F865B4A1E1FBD /* Factory */,
 			);
 			productName = PaperTrader;
 			productReference = 6E1020B5159C794584768900 /* PaperTrader.app */;
@@ -123,6 +130,7 @@
 			mainGroup = 41A47D578F9C704A677E5D0C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				BF11908C3C23BF00AA436625 /* XCRemoteSwiftPackageReference "Factory" */,
 				1ABC964783900059CC6B2C59 /* XCLocalSwiftPackageReference "Packages/Engine" */,
 				37FF70A20AE773B2C29A3EF8 /* XCLocalSwiftPackageReference "Packages/Market" */,
 				F9AFD8501321CD7F5FCCC8F2 /* XCLocalSwiftPackageReference "Packages/Model" */,
@@ -137,6 +145,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0549531713509A07984F2213 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		F2B6FF20F7C31883CA665BFF /* Sources */ = {
@@ -351,6 +370,17 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		BF11908C3C23BF00AA436625 /* XCRemoteSwiftPackageReference "Factory" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/hmlongco/Factory.git";
+			requirement = {
+				kind = exactVersion;
+				version = 2.4.12;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		0F68D77C79E2BA4A47FADDCB /* Engine */ = {
 			isa = XCSwiftPackageProductDependency;
@@ -359,6 +389,11 @@
 		1492A0FAF6E94BA1F280CEE0 /* Persistence */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = Persistence;
+		};
+		9E45A7EAFD6F865B4A1E1FBD /* Factory */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BF11908C3C23BF00AA436625 /* XCRemoteSwiftPackageReference "Factory" */;
+			productName = Factory;
 		};
 		EEDE6CBCCE37030A7DBC7058 /* Market */ = {
 			isa = XCSwiftPackageProductDependency;

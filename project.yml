@@ -17,6 +17,9 @@ packages:
     path: Packages/Persistence
   Market:
     path: Packages/Market
+  Factory:
+    url: https://github.com/hmlongco/Factory.git
+    exactVersion: 2.4.12
 targets:
   PaperTrader:
     type: application
@@ -27,6 +30,7 @@ targets:
       - package: Engine
       - package: Persistence
       - package: Market
+      - package: Factory
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.papertrader.simulator
