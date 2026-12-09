@@ -1,0 +1,45 @@
+#!/bin/sh
+# commit-msg hook: enforces the commit message convention.
+#   type(scope): subject   (subject up to 72 characters)
+# Also rejects AI attribution: Co-Authored-By trailers, "Generated with" lines,
+# claude.ai / claude.com links and the word "Claude" (the file name CLAUDE.md is allowed).
+
+types='feat|fix|chore|test|docs|refactor'
+scopes='model|engine|persistence|market|ui|app|repo|docs'
+max_subject=72
+
+# Git can leave comment lines (starting with #) in the file; they are not part of the message.
+message=$(grep -v '^#' "$1")
+subject=$(printf '%s\n' "$message" | sed -n '1p')
+errors=0
+
+reject() {
+    echo "commit-msg: $1" >&2
+    errors=1
+}
+
+if ! printf '%s\n' "$subject" | grep -Eq "^($types)\(($scopes)\): [^ ]"; then
+    reject "first line must be 'type(scope): subject'"
+    reject "  types:  $(printf '%s' "$types" | tr '|' ' ')"
+    reject "  scopes: $(printf '%s' "$scopes" | tr '|' ' ')"
+fi
+
+length=$(printf '%s' "$subject" | wc -m | tr -d ' ')
+if [ "$length" -gt "$max_subject" ]; then
+    reject "first line is $length characters; the limit is $max_subject"
+fi
+
+if printf '%s\n' "$message" | grep -Eiq 'co-authored-by'; then
+    reject "remove the Co-Authored-By line (no attribution in commits)"
+fi
+if printf '%s\n' "$message" | grep -Eiq 'generated with'; then
+    reject "remove the 'Generated with' line (no attribution in commits)"
+fi
+if printf '%s\n' "$message" | grep -Eiq 'claude\.(ai|com)'; then
+    reject "remove the claude link (no session links in commits)"
+fi
+if printf '%s\n' "$message" | sed 's/CLAUDE\.md//g' | grep -iq 'claude'; then
+    reject "remove the word 'Claude' (only the file name CLAUDE.md is allowed)"
+fi
+
+exit "$errors"
