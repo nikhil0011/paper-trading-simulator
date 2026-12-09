@@ -1,0 +1,67 @@
+#!/bin/bash
+# pre-commit hook: blocks a commit whose staged files contain
+#   - a banned word (from the local file .git/info/banned-words.txt), or
+#   - something that looks like a secret.
+# Only staged content counts. Binary files are skipped.
+# Content matches print the file and line number, never the matched text.
+
+banned_file=$(git rev-parse --git-path info/banned-words.txt)
+words=$(mktemp)
+trap 'rm -f "$words"' EXIT
+found=0
+
+problem() {
+    echo "pre-commit: $1" >&2
+    found=1
+}
+
+have_words=0
+if [ -f "$banned_file" ]; then
+    grep -v '^[[:space:]]*$' "$banned_file" > "$words"
+    [ -s "$words" ] && have_words=1
+else
+    echo "pre-commit: warning: $banned_file not found; skipping the banned-word check" >&2
+fi
+
+# Each secret pattern has a label. The patterns are written so they do not match their own text.
+labels=("AWS access key" "private key header" "GitHub token" "Slack token" "sk- style key" "Google API key" "credential assignment")
+patterns=(
+    'AKIA[0-9A-Z]{16}'
+    '-----BEGIN [A-Z ]*PRIVATE KEY-----'
+    'gh[pousr]_[A-Za-z0-9]{20,}'
+    'xox[baprs]-[A-Za-z0-9-]+'
+    'sk-[A-Za-z0-9]{20,}'
+    'AIza[0-9A-Za-z_-]{35}'
+    '(api[_-]?key|secret|token|password)[[:space:]]*[:=][[:space:]]*["'"'"'][^"'"'"']{8,}["'"'"']'
+)
+
+while IFS= read -r -d '' path; do
+    if [ "$have_words" -eq 1 ] && printf '%s\n' "$path" | grep -iqFf "$words"; then
+        problem "banned word in a file path: $path"
+    fi
+
+    # Skip binary files: git reports them as "-" in numstat.
+    if git diff --cached --numstat -- "$path" | grep -q '^-'; then
+        continue
+    fi
+
+    content=$(mktemp)
+    git show ":$path" > "$content" 2>/dev/null
+
+    if [ "$have_words" -eq 1 ]; then
+        lines=$(grep -iFnf "$words" "$content" | cut -d: -f1 | tr '\n' ' ')
+        [ -n "$lines" ] && problem "banned word in $path, line(s): $lines"
+    fi
+
+    for i in "${!patterns[@]}"; do
+        lines=$(grep -En -e "${patterns[$i]}" "$content" | cut -d: -f1 | tr '\n' ' ')
+        [ -n "$lines" ] && problem "possible ${labels[$i]} in $path, line(s): $lines"
+    done
+
+    rm -f "$content"
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ "$found" -ne 0 ]; then
+    echo "pre-commit: commit refused. Remove the matches, or skip once with --no-verify (not recommended)." >&2
+    exit 1
+fi
