@@ -2,3 +2,9 @@
 public protocol TimeProvider: Sendable {
     var now: ContinuousClock.Instant { get }
 }
+
+public struct ContinuousTimeProvider: TimeProvider {
+    public init() {}
+
+    public var now: ContinuousClock.Instant { .now }
+}
