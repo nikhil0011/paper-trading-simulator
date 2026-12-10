@@ -13,7 +13,7 @@ Pure module that decides every trade, so balances stay right even when the UI or
 ## Rules
 - Guards run before any change: positive quantity, enough balance, enough BTC to sell, price present and not stale, symbol known. Each returns a typed error, never a string.
 - A market order fills at the latest live price at the moment of the tap. No spread, no slippage, no shorting, no leverage.
-- Time comes from a `Clock` protocol. The engine never calls `Date()` itself.
+- Time comes from the injected `TimeProvider` (a monotonic `ContinuousClock.Instant`). The engine never reads a clock itself.
 - Market hands the engine a `PriceSnapshot`. The engine enforces staleness itself, as well as the view.
 - A trade has an ID, so a double tap cannot create two trades.
 - Reset zeroes `btcBalance` and clears the history.
