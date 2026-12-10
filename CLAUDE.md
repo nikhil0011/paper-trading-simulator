@@ -33,7 +33,7 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 - Format `type(scope): subject`, subject up to 72 characters, imperative.
 - Types: feat, fix, chore, test, docs, refactor. Scopes: model, engine, persistence, market, ui, app, repo, docs.
 - No AI attribution: no Co-Authored-By trailer, no "Generated with" line, no session links.
-- No reference to any previous employer anywhere: no names, code, paths, comments or links.
+- No third-party company names, code or internal details anywhere: not in source, paths, comments or links.
 - The hooks in `.githooks` enforce this locally. They can be skipped, so do not rely on them.
 
 ## Working rules
