@@ -37,6 +37,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_CFBundleDisplayName: PaperTrader
+        # No app icon yet. Remove this line when the icon is added.
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
     scheme:
       testTargets: [PaperTraderTests]
   PaperTraderTests:

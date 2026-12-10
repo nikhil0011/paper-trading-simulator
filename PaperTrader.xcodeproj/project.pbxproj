@@ -7,15 +7,18 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		10CC9E0DA23515926765A3F3 /* Spacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F3E149511C936A306D29F3 /* Spacing.swift */; };
 		225FDAABD6B91DE58AFFCA78 /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 1492A0FAF6E94BA1F280CEE0 /* Persistence */; };
 		343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */ = {isa = PBXBuildFile; fileRef = B670D1944B0A18EDD5890021 /* CLAUDE.md */; };
 		4C23B2F694FEDE989B7CCCC9 /* ContainerIsolationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */; };
 		5D39B747E85CEEF742575F0D /* Engine in Frameworks */ = {isa = PBXBuildFile; productRef = 0F68D77C79E2BA4A47FADDCB /* Engine */; };
+		69CDA7578C2369D549A3762E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DBADED0D8109BDBF46BDA287 /* Colors.xcassets */; };
 		9E195BE73537AF2B07E27AD6 /* Container+Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72189A717678D1621C5DB7A /* Container+Services.swift */; };
 		B2B8D098E3454466C505E12A /* Factory in Frameworks */ = {isa = PBXBuildFile; productRef = 9E45A7EAFD6F865B4A1E1FBD /* Factory */; };
 		B329EF1EDA28A134F426FEC9 /* FactoryTesting in Frameworks */ = {isa = PBXBuildFile; productRef = D94C8CF1F2A02C0424D89FAF /* FactoryTesting */; };
 		B35AF923E2A3327E0BAEBFE1 /* Market in Frameworks */ = {isa = PBXBuildFile; productRef = EEDE6CBCCE37030A7DBC7058 /* Market */; };
 		B6ABA2E293551A0753E3B6FF /* Model in Frameworks */ = {isa = PBXBuildFile; productRef = F84AC57C627385AB617999DD /* Model */; };
+		C62DDD6906D52213C099CC06 /* ThemePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24679F2C81D8E8C30292182B /* ThemePreview.swift */; };
 		D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -32,10 +35,13 @@
 /* Begin PBXFileReference section */
 		13E5408215DACE822E007398 /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Engine; path = Packages/Engine; sourceTree = SOURCE_ROOT; };
 		16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperTraderApp.swift; sourceTree = "<group>"; };
+		24679F2C81D8E8C30292182B /* ThemePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePreview.swift; sourceTree = "<group>"; };
 		6E1020B5159C794584768900 /* PaperTrader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperTrader.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerIsolationTests.swift; sourceTree = "<group>"; };
 		ACDCBA78BB5137749E80B095 /* PaperTraderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaperTraderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B670D1944B0A18EDD5890021 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
+		D4F3E149511C936A306D29F3 /* Spacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spacing.swift; sourceTree = "<group>"; };
+		DBADED0D8109BDBF46BDA287 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		E72189A717678D1621C5DB7A /* Container+Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Container+Services.swift"; sourceTree = "<group>"; };
 		FA198D8D0AAB0B45FEB1E041 /* Market */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Market; path = Packages/Market; sourceTree = SOURCE_ROOT; };
 		FC467A9F8414319DC25944FD /* Model */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Model; path = Packages/Model; sourceTree = SOURCE_ROOT; };
@@ -118,8 +124,19 @@
 				B670D1944B0A18EDD5890021 /* CLAUDE.md */,
 				16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */,
 				27685F4F4DE74293FCD71D46 /* Dependencies */,
+				A168BEC818D495E3AD5E662A /* Theme */,
 			);
 			path = PaperTrader;
+			sourceTree = "<group>";
+		};
+		A168BEC818D495E3AD5E662A /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				DBADED0D8109BDBF46BDA287 /* Colors.xcassets */,
+				D4F3E149511C936A306D29F3 /* Spacing.swift */,
+				24679F2C81D8E8C30292182B /* ThemePreview.swift */,
+			);
+			path = Theme;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -219,6 +236,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */,
+				69CDA7578C2369D549A3762E /* Colors.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -239,6 +257,8 @@
 			files = (
 				9E195BE73537AF2B07E27AD6 /* Container+Services.swift in Sources */,
 				D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */,
+				10CC9E0DA23515926765A3F3 /* Spacing.swift in Sources */,
+				C62DDD6906D52213C099CC06 /* ThemePreview.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -413,7 +433,7 @@
 		C390E64AC7E3B012B2FD214C /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = PaperTrader;
@@ -431,7 +451,7 @@
 		E486D31C50C3F2714DADBAA8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_APPICON_NAME = "";
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = PaperTrader;
