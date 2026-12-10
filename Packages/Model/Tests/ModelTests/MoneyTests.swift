@@ -1,8 +1,10 @@
 import Foundation
 import Testing
+
 @testable import Model
 
-/// Decimals are built from strings: a literal such as 1234.565 goes through Double.
+/// Decimals are built from strings: a literal such as 1234.565 goes through
+/// Double.
 private func decimal(_ text: String) -> Decimal {
     Decimal(string: text)!
 }
@@ -12,11 +14,11 @@ private func btc(_ text: String) -> Money { Money(decimal(text), .btc) }
 
 struct MoneyRoundingTests {
     @Test(arguments: [
-        ("1234.565", "1234.57"),     // exactly half a cent goes up
+        ("1234.565", "1234.57"),  // exactly half a cent goes up
         ("1234.564666", "1234.56"),  // below half goes down
         ("0.005", "0.01"),
-        ("-1.005", "-1.01"),         // a loss rounds the same way, away from zero
-        ("100.10", "100.1")
+        ("-1.005", "-1.01"),  // a loss rounds the same way, away from zero
+        ("100.10", "100.1"),
     ])
     func usdRoundsToTheNearestCent(input: String, expected: String) {
         #expect(usd(input).amount == decimal(expected))
@@ -24,10 +26,11 @@ struct MoneyRoundingTests {
 
     @Test(arguments: [
         ("0.00166666664", "0.00166666"),
-        ("0.123456789", "0.12345678"),  // a 9 in the ninth place still goes down
-        ("0.000000009", "0"),           // less than one satoshi is nothing
+        // a 9 in the ninth place still goes down
+        ("0.123456789", "0.12345678"),
+        ("0.000000009", "0"),  // less than one satoshi is nothing
         ("0.00000001", "0.00000001"),
-        ("20999999.97690001", "20999999.97690001")
+        ("20999999.97690001", "20999999.97690001"),
     ])
     func btcAlwaysRoundsDownToEightPlaces(input: String, expected: String) {
         #expect(btc(input).amount == decimal(expected))
@@ -57,7 +60,10 @@ struct MoneyArithmeticTests {
 
     @Test func multiplyingRoundsByTheCurrencyRule() {
         #expect(usd("10.00").multiplied(by: decimal("0.3335")) == usd("3.34"))
-        #expect(btc("0.00000003").multiplied(by: decimal("0.5")) == btc("0.00000001"))
+        #expect(
+            btc("0.00000003").multiplied(by: decimal("0.5"))
+                == btc("0.00000001")
+        )
     }
 
     @Test func theSameNumberInTwoCurrenciesIsNotEqual() {

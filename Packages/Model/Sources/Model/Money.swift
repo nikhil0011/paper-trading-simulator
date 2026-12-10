@@ -47,8 +47,11 @@ public struct Money: Equatable, Sendable {
 }
 
 // Private on purpose: only Money rounds.
-private extension Decimal {
-    func rounded(_ places: Int, _ mode: NSDecimalNumber.RoundingMode) -> Decimal {
+extension Decimal {
+    fileprivate func rounded(
+        _ places: Int,
+        _ mode: NSDecimalNumber.RoundingMode
+    ) -> Decimal {
         var value = self
         var result = Decimal()
         NSDecimalRound(&result, &value, places, mode)

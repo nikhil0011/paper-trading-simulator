@@ -16,13 +16,13 @@ public struct Currency: Hashable, Sendable {
     }
 }
 
-public extension Currency {
-    static let usd = Currency(
+extension Currency {
+    public static let usd = Currency(
         code: "USD",
         decimalPlaces: 2,
         roundingMode: .plain
     )
-    static let btc = Currency(
+    public static let btc = Currency(
         code: "BTC",
         decimalPlaces: 8,
         roundingMode: .down

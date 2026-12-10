@@ -2,7 +2,8 @@ import Foundation
 import Model
 
 public enum TradeError: Error, Equatable {
-    case amountNotPositive, noPrice, stalePrice, insufficientUSD, insufficientBTC, amountTooSmall
+    case amountNotPositive, noPrice, stalePrice, insufficientUSD,
+        insufficientBTC, amountTooSmall
 }
 
 public struct TradeResult: Equatable, Sendable {
@@ -11,7 +12,8 @@ public struct TradeResult: Equatable, Sendable {
     public let realisedProfit: Money?
 }
 
-/// Decides every trade. It returns a new wallet or throws, so a refused trade cannot change a balance.
+/// Decides every trade. It returns a new wallet or throws, so a refused trade
+/// cannot change a balance.
 public struct TradeEngine: Sendable {
     private let stalePriceRule: StalePriceRule
 
@@ -19,23 +21,28 @@ public struct TradeEngine: Sendable {
         self.stalePriceRule = stalePriceRule
     }
 
-    public func buy(usd: Decimal, from wallet: Wallet, at snapshot: PriceSnapshot?) throws(TradeError) -> TradeResult {
+    public func buy(
+        usd: Decimal,
+        from wallet: Wallet,
+        at snapshot: PriceSnapshot?
+    ) throws(TradeError) -> TradeResult {
         let spent = Money(usd, .usd).amount
         guard spent > 0 else {
             throw .amountNotPositive
         }
-        
+
         let price = try tradablePrice(snapshot)
         guard spent <= wallet.usdBalance.amount else {
             throw .insufficientUSD
         }
-        
+
         let received = Money(spent / price, .btc).amount
         guard received > 0 else {
             throw .amountTooSmall
         }
         let held = wallet.btcBalance.amount
-        let averageCost = (held * wallet.averageCost + received * price) / (held + received)
+        let averageCost =
+            (held * wallet.averageCost + received * price) / (held + received)
         let after = Wallet(
             usd: wallet.usdBalance.amount - spent,
             btc: held + received,
@@ -44,17 +51,21 @@ public struct TradeEngine: Sendable {
         return TradeResult(wallet: after, realisedProfit: nil)
     }
 
-    public func sell(btc: Decimal, from wallet: Wallet, at snapshot: PriceSnapshot?) throws(TradeError) -> TradeResult {
+    public func sell(
+        btc: Decimal,
+        from wallet: Wallet,
+        at snapshot: PriceSnapshot?
+    ) throws(TradeError) -> TradeResult {
         let sold = Money(btc, .btc).amount
         guard sold > 0 else {
             throw .amountNotPositive
         }
-        
+
         let price = try tradablePrice(snapshot)
         guard sold <= wallet.btcBalance.amount else {
             throw .insufficientBTC
         }
-        
+
         let received = Money(sold * price, .usd).amount
         // Otherwise a tiny sell would take bitcoin and pay $0.00.
         guard received > 0 else {
@@ -65,14 +76,20 @@ public struct TradeEngine: Sendable {
             btc: wallet.btcBalance.amount - sold,
             averageCost: wallet.averageCost
         )
-        return TradeResult(wallet: after, realisedProfit: Money((price - wallet.averageCost) * sold, .usd))
+        return TradeResult(
+            wallet: after,
+            realisedProfit: Money((price - wallet.averageCost) * sold, .usd)
+        )
     }
 
-    public func unrealisedProfit(of wallet: Wallet, at price: Decimal) -> Money {
+    public func unrealisedProfit(of wallet: Wallet, at price: Decimal) -> Money
+    {
         Money((price - wallet.averageCost) * wallet.btcBalance.amount, .usd)
     }
 
-    private func tradablePrice(_ snapshot: PriceSnapshot?) throws(TradeError) -> Decimal {
+    private func tradablePrice(_ snapshot: PriceSnapshot?) throws(TradeError)
+        -> Decimal
+    {
         guard let snapshot, snapshot.price > 0 else {
             throw .noPrice
         }

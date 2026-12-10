@@ -1,4 +1,5 @@
-/// Injected so tests can move time without waiting. Monotonic: changing the phone's clock does not affect it.
+/// Injected so tests can move time without waiting. Monotonic: changing the
+/// phone's clock does not affect it.
 public protocol TimeProvider: Sendable {
     var now: ContinuousClock.Instant { get }
 }

@@ -7,7 +7,11 @@ public struct PriceTick: Equatable, Sendable {
     /// When the device received it, not the exchange's timestamp.
     public let receivedAt: ContinuousClock.Instant
 
-    public init(symbol: Symbol, price: Decimal, receivedAt: ContinuousClock.Instant) {
+    public init(
+        symbol: Symbol,
+        price: Decimal,
+        receivedAt: ContinuousClock.Instant
+    ) {
         self.symbol = symbol
         self.price = price
         self.receivedAt = receivedAt

@@ -12,8 +12,8 @@ private struct FixedGreeter: Greeter {
     let text: String
 }
 
-private extension Container {
-    var greeter: Factory<any Greeter> {
+extension Container {
+    fileprivate var greeter: Factory<any Greeter> {
         self { FixedGreeter(text: "default") }.singleton
     }
 }

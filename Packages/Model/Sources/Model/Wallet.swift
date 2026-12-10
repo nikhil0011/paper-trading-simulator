@@ -3,7 +3,8 @@ import Foundation
 public struct Wallet: Equatable, Sendable {
     public let usdBalance: Money
     public let btcBalance: Money
-    /// Dollars paid per bitcoin still held. A ratio, not an amount, so it is not rounded to cents.
+    /// Dollars paid per bitcoin still held. A ratio, not an amount, so it is
+    /// not rounded to cents.
     public let averageCost: Decimal
 
     /// Takes plain amounts so a balance cannot be built in the wrong currency.
