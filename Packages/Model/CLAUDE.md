@@ -5,7 +5,7 @@ Pure domain types. The bottom layer: it imports nothing else in this project.
 ## Owns
 - `Money` and `Currency`. One generic `Money`; `Currency` is a struct with a code and decimal places, with `Currency.usd` (2) and `Currency.btc` (8) as constants.
 - `makeLogger(category:)`, the one place the logging subsystem is named. A module makes its logger in the file that first logs, with its module name as the category.
-- `Candle`, `Trade` (the live tick from the feed) and `PriceSnapshot` (a price plus its device receive time).
+- `Symbol`, `Candle`, `PriceTick` (one live price update; not a user's buy or sell) and `PriceSnapshot` (a price plus its device receive time).
 
 ## Must not import
 - Anything else in this project.
