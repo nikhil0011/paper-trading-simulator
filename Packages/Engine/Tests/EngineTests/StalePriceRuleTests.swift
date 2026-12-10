@@ -3,10 +3,6 @@ import Model
 import Testing
 @testable import Engine
 
-private struct FixedTime: TimeProvider {
-    let now: ContinuousClock.Instant
-}
-
 private func isStale(afterAge age: Duration) -> Bool {
     let received = ContinuousClock.now
     let rule = StalePriceRule(time: FixedTime(now: received.advanced(by: age)))

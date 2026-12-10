@@ -21,4 +21,4 @@ Pure module that decides every trade, so balances stay right even when the UI or
 ## Testing
 - Tests first. The engine gets the most cases, because money bugs cost the most.
 - Cases: exact balance, insufficient balance, selling more than held, zero and negative quantity, rounding at each boundary, stale price, duplicate trade ID, reset.
-- Fake the clock. Never wait for time.
+- Fake the clock. Never wait for time, except in the one test that proves the real `ContinuousTimeProvider` is wired.
