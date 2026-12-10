@@ -1,7 +1,6 @@
 #if DEBUG
 import SwiftUI
 
-/// A design aid for checking the colour roles in light and dark. Not a screen.
 struct ThemePreview: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xl) {

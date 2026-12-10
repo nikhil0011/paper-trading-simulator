@@ -1,6 +1,5 @@
 import CoreGraphics
 
-/// The spacing scale, in points. Views use these names instead of raw numbers.
 enum Spacing {
     static let xxs: CGFloat = 2
     static let xs: CGFloat = 4

@@ -1,6 +1,5 @@
 import Foundation
 
-/// A currency is data: its code, its decimal places and how it rounds.
 public struct Currency: Hashable, Sendable {
     public let code: String
     public let decimalPlaces: Int
