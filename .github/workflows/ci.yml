@@ -24,4 +24,4 @@ jobs:
         run: >-
           xcodebuild test -project PaperTrader.xcodeproj -scheme PaperTrader
           -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2'
-          CODE_SIGNING_ALLOWED=NO -quiet
+          CODE_SIGNING_ALLOWED=NO
