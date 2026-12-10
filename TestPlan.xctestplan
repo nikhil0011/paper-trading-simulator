@@ -1,0 +1,58 @@
+{
+  "configurations" : [
+    {
+      "id" : "719A4020-292E-4477-9084-6C4068730BB2",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : true,
+    "testExecutionOrdering" : "random"
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Packages\/Model",
+        "identifier" : "ModelTests",
+        "name" : "ModelTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Packages\/Engine",
+        "identifier" : "EngineTests",
+        "name" : "EngineTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Packages\/Persistence",
+        "identifier" : "PersistenceTests",
+        "name" : "PersistenceTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:Packages\/Market",
+        "identifier" : "MarketTests",
+        "name" : "MarketTests"
+      }
+    },
+    {
+      "parallelizable" : true,
+      "target" : {
+        "containerPath" : "container:PaperTrader.xcodeproj",
+        "identifier" : "1F06023E5C48B5147D84CE62",
+        "name" : "PaperTraderTests"
+      }
+    }
+  ],
+  "version" : 1
+}

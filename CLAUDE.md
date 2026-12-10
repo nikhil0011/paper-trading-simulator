@@ -6,7 +6,8 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 - Enable the Git hooks once per clone: `sh scripts/setup-hooks.sh`
 - Test one package: `cd Packages/<Name> && swift test`
 - Build the app: `xcodebuild build -project PaperTrader.xcodeproj -scheme PaperTrader -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
-- Test the app (use any installed iPhone simulator): `xcodebuild test -project PaperTrader.xcodeproj -scheme PaperTrader -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO`
+- Test everything through `TestPlan.xctestplan`, or press ⌘U (use any installed iPhone simulator): `xcodebuild test -project PaperTrader.xcodeproj -scheme PaperTrader -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO`
+- A new test target must be added to `TestPlan.xctestplan` by hand, or ⌘U skips it silently.
 - After editing `project.yml`: `xcodegen generate`
 - Everything the pre-push hook runs: `bash .githooks/pre-push`
 

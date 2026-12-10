@@ -20,7 +20,7 @@ jobs:
       - name: Hook tests, package tests and app build
         run: bash .githooks/pre-push
 
-      - name: App tests
+      - name: All tests on the simulator
         run: >-
           xcodebuild test -project PaperTrader.xcodeproj -scheme PaperTrader
           -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.2'
