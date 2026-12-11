@@ -29,13 +29,33 @@ private func fill(_ id: UUID) -> TradeResult {
     )
 }
 
+/// Refuses from the wallet it is handed, so a store that hands over an old one overspends.
+private func spend(
+    _ usd: Decimal,
+    id: UUID,
+    from wallet: Wallet
+) throws(TradeError) -> TradeResult {
+    guard usd <= wallet.usdBalance.amount else {
+        throw .insufficientUSD
+    }
+    return TradeResult(
+        id: id,
+        side: .buy,
+        btcAmount: Money(1, .btc),
+        usdAmount: Money(usd, .usd),
+        price: 100,
+        wallet: Wallet(usd: wallet.usdBalance.amount - usd, btc: wallet.btcBalance.amount + 1),
+        realisedProfit: nil
+    )
+}
+
 /// Every store must pass the same tests. A new store is added here.
 enum StoreKind: CaseIterable {
     case inMemory
 
-    func makeStore() throws -> any WalletStore {
+    func makeStore(wallet: Wallet = .starting) throws -> any WalletStore {
         switch self {
-        case .inMemory: InMemoryWalletStore()
+        case .inMemory: InMemoryWalletStore(wallet: wallet)
         }
     }
 }
@@ -205,6 +225,28 @@ struct WalletStoreContractTests {
 
         #expect(fills == 1)
         #expect(try await store.trades().count == 1)
+    }
+
+    @Test(arguments: StoreKind.allCases)
+    func ordersAtTheSameMomentCannotSpendMoreThanTheBalance(kind: StoreKind) async throws {
+        let store = try kind.makeStore(wallet: Wallet(usd: 1_000, btc: 0))
+
+        let statuses = try await withThrowingTaskGroup(of: TradeStatus.self) { group in
+            for _ in 0..<20 {
+                group.addTask {
+                    let id = UUID()
+                    let record = try await store.trade(order(id)) { wallet, _ throws(TradeError) in
+                        try spend(100, id: id, from: wallet)
+                    }
+                    return record.status
+                }
+            }
+            return try await group.reduce(into: []) { $0.append($1) }
+        }
+
+        #expect(statuses.filter { $0 == .filled }.count == 10)
+        #expect(statuses.filter { $0 == .refused(.insufficientUSD) }.count == 10)
+        #expect(try await store.wallet() == Wallet(usd: 0, btc: 10))
     }
 
     @Test(arguments: StoreKind.allCases) func tradesAreNumberedInTheOrderTheyWereAnswered(
