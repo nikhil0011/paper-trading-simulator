@@ -28,7 +28,8 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 - Swift lines up to 100 characters. A call or declaration that fits stays on one line; otherwise one parameter per line.
 - One `case` per line in an enum.
 - `guard` and `do`/`catch` are always written over several lines, never `{ ... }` on one line.
-- A `guard` with two or more conditions puts each on its own line, with `else {` on its own line.
+- A `guard` with one condition ends `else {` on the same line. With two or more, each condition has its own line, and so does `else {` (swift-format enforces this).
+- Type layout: stored properties first, no blank lines between them (internal `var`, internal `let`, `private(set) var`, `@Injected private var`, `private var`, `private let`), then private computed, `init`, nested types last. Extensions go below the body: internal members, one per conformance, `private` last. Views and view models keep methods in extensions; services and small value types keep them in the body.
 - Format with `xcrun swift-format format --in-place --recursive Packages PaperTrader PaperTraderTests`.
 - Strict concurrency stays on. No detached tasks. No `@unchecked Sendable` without a comment saying why.
 - Log with a `Logger` made by `makeLogger(category:)` from Model, with the module name as the category. Never `print`. Never log balances, order details or payloads.
