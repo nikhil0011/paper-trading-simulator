@@ -18,6 +18,7 @@ REST candles and the live WebSocket price feed. It imports Model only.
 - Going to the background closes the socket and marks the price stale. Returning reconnects and resyncs before trading is enabled again.
 - The candle merge is keyed by open time and gives the same result when run twice. REST replaces closed candles. The forming candle keeps the higher high, the lower low, the later close and the REST volume, never summed.
 - Use `wss` with App Transport Security on. Never log payloads, balances or order details.
+- `RESTClient` joins a load already in flight before doing anything else, with no `await` between the check and the store. It only knows its own loads, so the app creates one and shares it.
 - If the live source is unreachable, fall back to a clearly labelled mock feed.
 
 ## Testing
