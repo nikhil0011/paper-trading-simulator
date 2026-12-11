@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Amounts are stored as text: SwiftData would keep a `Decimal` as a `Double`.
+// Amounts are stored as text: SwiftData would keep a `Decimal` as a `Double`.
 enum WalletSchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version {
         Schema.Version(1, 0, 0)
@@ -28,7 +28,7 @@ enum WalletSchemaV1: VersionedSchema {
         var orderID: UUID
         var number: Int
         var side: String
-        /// `nil` for a filled trade.
+        // `nil` for a filled trade.
         var refusalReason: String?
         var btcAmount: String?
         var usdAmount: String?

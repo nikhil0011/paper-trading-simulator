@@ -6,10 +6,8 @@ import SwiftData
 public actor SwiftDataWalletStore: WalletStore {
     // SwiftData can crash when two databases create their tables at the same moment.
     private static let opening = NSLock()
-
     // Not `@ModelActor`: one created from the main actor does its work on the main thread.
     private let container: ModelContainer
-    /// What the store holds before its first trade.
     private let startingWallet: Wallet
 
     public init(url: URL, startingWallet: Wallet = .starting) throws {
@@ -72,7 +70,7 @@ public actor SwiftDataWalletStore: WalletStore {
         try context.save()
     }
 
-    /// A new one each time, so changes left behind by a failure cannot reach a later save.
+    // A new one each time, so changes left behind by a failure cannot reach a later save.
     private func newContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false

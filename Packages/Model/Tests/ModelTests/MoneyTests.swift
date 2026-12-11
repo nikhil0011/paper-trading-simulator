@@ -3,8 +3,7 @@ import Testing
 
 @testable import Model
 
-/// Decimals are built from strings: a literal such as 1234.565 goes through
-/// Double.
+// Decimals are built from strings: a literal such as 1234.565 goes through Double.
 private func decimal(_ text: String) -> Decimal {
     Decimal(string: text)!
 }
@@ -60,10 +59,7 @@ struct MoneyArithmeticTests {
 
     @Test func multiplyingRoundsByTheCurrencyRule() {
         #expect(usd("10.00").multiplied(by: decimal("0.3335")) == usd("3.34"))
-        #expect(
-            btc("0.00000003").multiplied(by: decimal("0.5"))
-                == btc("0.00000001")
-        )
+        #expect(btc("0.00000003").multiplied(by: decimal("0.5")) == btc("0.00000001"))
     }
 
     @Test func theSameNumberInTwoCurrenciesIsNotEqual() {

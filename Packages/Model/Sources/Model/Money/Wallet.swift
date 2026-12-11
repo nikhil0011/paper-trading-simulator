@@ -1,6 +1,7 @@
 import Foundation
 
 public struct Wallet: Equatable, Sendable {
+    public static let starting = Wallet(usd: 10_000, btc: 0)
     public let usdBalance: Money
     public let btcBalance: Money
     /// Dollars paid per bitcoin still held. A ratio, not an amount, so it is
@@ -13,6 +14,4 @@ public struct Wallet: Equatable, Sendable {
         btcBalance = Money(btc, .btc)
         self.averageCost = btcBalance.amount > 0 ? averageCost : 0
     }
-
-    public static let starting = Wallet(usd: 10_000, btc: 0)
 }

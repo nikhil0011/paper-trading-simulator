@@ -19,7 +19,7 @@ private func order(_ id: UUID = UUID(), side: TradeSide = .buy) -> TradeOrder {
     )
 }
 
-/// Values that a `Double` would change.
+// Values that a `Double` would change.
 private let exact = Wallet(
     usd: decimal("20999999.97"),
     btc: decimal("12345678.12345678"),
@@ -39,6 +39,12 @@ private func result(for id: UUID) -> TradeResult {
 }
 
 struct SwiftDataWalletStoreTests {
+    private let url = temporaryStoreURL()
+
+    private func open() throws -> SwiftDataWalletStore {
+        try SwiftDataWalletStore(url: url)
+    }
+
     // These words are in users' databases.
     @Test func theSavedWordsDoNotChange() {
         let reasons = TradeError.allCases.map(\.rawValue)
@@ -51,12 +57,6 @@ struct SwiftDataWalletStoreTests {
             ]
         )
         #expect(sides == ["buy", "sell"])
-    }
-
-    private let url = temporaryStoreURL()
-
-    private func open() throws -> SwiftDataWalletStore {
-        try SwiftDataWalletStore(url: url)
     }
 
     @Test func aFilledTradeReadsBackExactlyAfterReopening() async throws {

@@ -7,10 +7,11 @@ public enum WalletStoreError: Error, Equatable {
 }
 
 extension Decimal {
-    /// Strict, because `Decimal(string:)` reads "12abc" as 12.
+    // Strict, because `Decimal(string:)` reads "12abc" as 12.
     init(stored text: String) throws {
         let locale = Locale(identifier: "en_US_POSIX")
-        guard let value = Decimal(string: text, locale: locale),
+        guard
+            let value = Decimal(string: text, locale: locale),
             value.description == text
         else {
             throw WalletStoreError.unreadable(text)

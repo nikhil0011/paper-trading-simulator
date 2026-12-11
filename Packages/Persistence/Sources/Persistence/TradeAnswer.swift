@@ -1,12 +1,12 @@
 import Foundation
 import Model
 
-/// What an order leads to. Every store uses this, so a store only loads and saves.
+// What an order leads to. Every store uses this, so a store only loads and saves.
 struct TradeAnswer {
     let record: TradeRecord
     let wallet: Wallet
 
-    /// Throws only for a repeat, which must not be saved.
+    // Throws only for a repeat, which must not be saved.
     init(
         to order: TradeOrder,
         wallet current: Wallet,

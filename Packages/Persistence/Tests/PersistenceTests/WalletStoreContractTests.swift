@@ -16,7 +16,7 @@ private func order(_ id: UUID = UUID(), side: TradeSide = .buy) -> TradeOrder {
     )
 }
 
-/// Stands in for the engine: Persistence must not import it.
+// Stands in for the engine: Persistence must not import it.
 private func fill(_ id: UUID) -> TradeResult {
     return TradeResult(
         id: id,
@@ -29,7 +29,7 @@ private func fill(_ id: UUID) -> TradeResult {
     )
 }
 
-/// Refuses from the wallet it is handed, so a store that hands over an old one overspends.
+// Refuses from the wallet it is handed, so a store that hands over an old one overspends.
 private func spend(
     _ usd: Decimal,
     id: UUID,
@@ -49,12 +49,12 @@ private func spend(
     )
 }
 
-/// A fresh database file for each test, so tests cannot see each other's rows.
+// A fresh database file for each test, so tests cannot see each other's rows.
 func temporaryStoreURL() -> URL {
     URL.temporaryDirectory.appending(path: "WalletStoreTests-\(UUID().uuidString).store")
 }
 
-/// Every store must pass the same tests. A new store is added here.
+// Every store must pass the same tests. A new store is added here.
 enum StoreKind: CaseIterable {
     case inMemory
     case swiftData
@@ -89,17 +89,15 @@ extension WalletStore {
 }
 
 struct WalletStoreContractTests {
-    @Test(arguments: StoreKind.allCases) func aNewStoreHasTheStartingWalletAndNoHistory(
-        kind: StoreKind
-    ) async throws {
+    @Test(arguments: StoreKind.allCases)
+    func aNewStoreHasTheStartingWalletAndNoHistory(kind: StoreKind) async throws {
         let store = try kind.makeStore()
         #expect(try await store.wallet() == .starting)
         #expect(try await store.trades().isEmpty)
     }
 
-    @Test(arguments: StoreKind.allCases) func aFilledTradeUpdatesTheWalletAndAddsARecord(
-        kind: StoreKind
-    ) async throws {
+    @Test(arguments: StoreKind.allCases)
+    func aFilledTradeUpdatesTheWalletAndAddsARecord(kind: StoreKind) async throws {
         let store = try kind.makeStore()
         let record = try await store.fillOrder(UUID())
 
@@ -204,9 +202,8 @@ struct WalletStoreContractTests {
         #expect(try await store.trades().isEmpty)
     }
 
-    @Test(arguments: StoreKind.allCases) func theIDOfARefusedTradeCountsAsUsed(kind: StoreKind)
-        async throws
-    {
+    @Test(arguments: StoreKind.allCases)
+    func theIDOfARefusedTradeCountsAsUsed(kind: StoreKind) async throws {
         let store = try kind.makeStore()
         let id = UUID()
         try await store.refuseOrder(order(id), because: .insufficientUSD)
@@ -217,9 +214,8 @@ struct WalletStoreContractTests {
         #expect(try await store.wallet() == .starting)
     }
 
-    @Test(arguments: StoreKind.allCases) func twoTapsAtTheSameMomentMakeOneTrade(kind: StoreKind)
-        async throws
-    {
+    @Test(arguments: StoreKind.allCases)
+    func twoTapsAtTheSameMomentMakeOneTrade(kind: StoreKind) async throws {
         let store = try kind.makeStore()
         let id = UUID()
 
@@ -258,9 +254,8 @@ struct WalletStoreContractTests {
         #expect(try await store.wallet() == Wallet(usd: 0, btc: 10))
     }
 
-    @Test(arguments: StoreKind.allCases) func tradesAreNumberedInTheOrderTheyWereAnswered(
-        kind: StoreKind
-    ) async throws {
+    @Test(arguments: StoreKind.allCases)
+    func tradesAreNumberedInTheOrderTheyWereAnswered(kind: StoreKind) async throws {
         let store = try kind.makeStore()
         try await store.fillOrder(UUID())
         try await store.refuseOrder(order(), because: .noPrice)
@@ -269,9 +264,8 @@ struct WalletStoreContractTests {
         #expect(try await store.trades().map(\.number) == [1, 2, 3])
     }
 
-    @Test(arguments: StoreKind.allCases) func resetRestoresTheStartingWalletAndClearsTheHistory(
-        kind: StoreKind
-    ) async throws {
+    @Test(arguments: StoreKind.allCases)
+    func resetRestoresTheStartingWalletAndClearsTheHistory(kind: StoreKind) async throws {
         let store = try kind.makeStore()
         try await store.fillOrder(UUID())
 

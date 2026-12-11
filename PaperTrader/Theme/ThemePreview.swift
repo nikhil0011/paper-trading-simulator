@@ -10,10 +10,10 @@
             }
             .padding(Spacing.xxl)
         }
+    }
 
-        private func swatch(_ name: String, _ color: Color, on tint: Color)
-            -> some View
-        {
+    extension ThemePreview {
+        fileprivate func swatch(_ name: String, _ color: Color, on tint: Color) -> some View {
             HStack(spacing: Spacing.l) {
                 color.frame(width: Spacing.huge, height: Spacing.huge)
                 Text(verbatim: name)

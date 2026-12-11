@@ -16,9 +16,7 @@ struct StalePriceRuleTests {
         #expect(!isStale(afterAge: age))
     }
 
-    @Test(arguments: [
-        Duration.milliseconds(5001), .seconds(60), .seconds(86_400),
-    ])
+    @Test(arguments: [Duration.milliseconds(5001), .seconds(60), .seconds(86_400)])
     func aPriceOlderThanFiveSecondsIsStale(age: Duration) {
         #expect(isStale(afterAge: age))
     }

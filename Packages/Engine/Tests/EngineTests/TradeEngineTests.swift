@@ -36,8 +36,7 @@ private func wallet(usd: String = "0", btc: String = "0", averageCost: String = 
 struct BuyTests {
     @Test func buyingTakesTheDollarsAndCreditsBitcoinRoundedDown() throws {
         let before = wallet(usd: "500", btc: "1", averageCost: "60000")
-        let after = try engine.buy(usd: 100, from: before, at: price("60000"))
-            .wallet
+        let after = try engine.buy(usd: 100, from: before, at: price("60000")).wallet
 
         #expect(after == wallet(usd: "400", btc: "1.00166666", averageCost: "60000"))
     }
@@ -152,17 +151,12 @@ struct AverageCostTests {
     private let start = wallet(usd: "200000")
 
     private func twoBuys() throws -> Wallet {
-        let first = try engine.buy(usd: 60_000, from: start, at: price("60000"))
-            .wallet
-        return try engine.buy(usd: 70_000, from: first, at: price("70000"))
-            .wallet
+        let first = try engine.buy(usd: 60_000, from: start, at: price("60000")).wallet
+        return try engine.buy(usd: 70_000, from: first, at: price("70000")).wallet
     }
 
     @Test func eachBuyBlendsItsPriceIntoTheAverage() throws {
-        #expect(
-            try twoBuys()
-                == wallet(usd: "70000", btc: "2", averageCost: "65000")
-        )
+        #expect(try twoBuys() == wallet(usd: "70000", btc: "2", averageCost: "65000"))
     }
 
     @Test func aBuyRealisesNoProfit() throws {
@@ -193,8 +187,7 @@ struct AverageCostTests {
     }
 
     @Test func theAverageIsNotRoundedToCents() throws {
-        let first = try engine.buy(usd: 100, from: start, at: price("100"))
-            .wallet
+        let first = try engine.buy(usd: 100, from: start, at: price("100")).wallet
         let second = try engine.buy(usd: decimal("200.02"), from: first, at: price("100.01")).wallet
         let result = try engine.sell(btc: 3, from: second, at: price("100.01"))
 
@@ -207,10 +200,7 @@ struct UnrealisedProfitTests {
     func itIsWhatSellingNowWouldMake(market: String, profit: String) {
         let held = wallet(btc: "0.5", averageCost: "65000")
 
-        #expect(
-            engine.unrealisedProfit(of: held, at: decimal(market))
-                == usd(profit)
-        )
+        #expect(engine.unrealisedProfit(of: held, at: decimal(market)) == usd(profit))
     }
 
     @Test func withNoBitcoinThereIsNone() {

@@ -1,7 +1,7 @@
 import Model
 
 extension TradeRecord {
-    /// Shared by every store, so they cannot record a trade differently.
+    // Shared by every store, so they cannot record a trade differently.
     init(filled result: TradeResult, order: TradeOrder, number: Int) {
         self.init(
             id: order.id,
