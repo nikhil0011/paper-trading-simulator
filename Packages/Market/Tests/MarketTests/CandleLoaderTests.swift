@@ -145,16 +145,16 @@ struct CandleLoaderTests {
         #expect(setup.fresh(third)?.hasGap == true)
     }
 
-    @Test func onlyTheNewestThousandCandlesAreKept() async {
-        let setup = Setup([ok(0..<500), ok(400..<900), ok(800..<1_300)])
+    @Test func onlyTheNewestFiveHundredCandlesAreKept() async {
+        let setup = Setup([ok(0..<300), ok(200..<500), ok(400..<700)])
         _ = await updates(setup.loader, .remoteOnly)
         _ = await updates(setup.loader, .remoteOnly)
 
         let all = await updates(setup.loader, .remoteOnly)
 
         let candles = setup.fresh(all)?.candles ?? []
-        #expect(candles.count == 1_000)
-        #expect(candles.first?.openTime == Date(timeIntervalSince1970: 300 * 60))
-        #expect(candles.last?.openTime == Date(timeIntervalSince1970: 1_299 * 60))
+        #expect(candles.count == 500)
+        #expect(candles.first?.openTime == Date(timeIntervalSince1970: 200 * 60))
+        #expect(candles.last?.openTime == Date(timeIntervalSince1970: 699 * 60))
     }
 }

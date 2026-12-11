@@ -2,7 +2,7 @@ import Model
 
 /// Keeps the last good candles in memory, so a failed load never empties the chart.
 public actor CandleLoader {
-    private static let maximumCount = 1_000
+    private static let maximumCount = 500
     private var entries: [Key: Entry] = [:]
     private let service: CandleService
     private let time: any TimeProvider
