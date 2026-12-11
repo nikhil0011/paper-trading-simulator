@@ -309,6 +309,9 @@ struct GuardOrderTests {
         #expect(throws: TradeError.amountNotPositive) {
             try engine.buy(usd: 0, from: wallet(usd: "100"), at: nil)
         }
+        #expect(throws: TradeError.amountNotPositive) {
+            try engine.sell(btc: 0, from: wallet(btc: "1"), at: nil)
+        }
     }
 
     @Test func aStalePriceIsReportedBeforeTooLittleBitcoin() {
