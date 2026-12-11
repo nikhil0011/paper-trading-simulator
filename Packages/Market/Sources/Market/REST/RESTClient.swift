@@ -49,8 +49,9 @@ public actor RESTClient {
             do throws(RESTError) {
                 return .success(try await sendOnce(url))
             } catch {
-                guard case .rateLimited(let asked) = error,
-                      let delay = retryPolicy.wait(forServerDelay: asked, retriesSoFar: retries)
+                guard
+                    case .rateLimited(let asked) = error,
+                    let delay = retryPolicy.wait(forServerDelay: asked, retriesSoFar: retries)
                 else {
                     return .failure(error)
                 }

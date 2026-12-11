@@ -6,4 +6,5 @@ public enum RESTError: Error, Equatable, Sendable {
     case transport(URLError.Code)
     case server(status: Int)
     case rateLimited(retryAfter: Duration?)
+    case decoding
 }
