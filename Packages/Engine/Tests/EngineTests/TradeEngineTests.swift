@@ -294,6 +294,42 @@ struct TradeDetailTests {
     }
 }
 
+struct GuardOrderTests {
+    private let lateEngine = TradeEngine(
+        stalePriceRule: StalePriceRule(time: FixedTime(now: received.advanced(by: .seconds(6))))
+    )
+
+    @Test func aStalePriceIsReportedBeforeTooFewDollars() {
+        #expect(throws: TradeError.stalePrice) {
+            try lateEngine.buy(usd: 100, from: wallet(usd: "1"), at: price("60000"))
+        }
+    }
+
+    @Test func aNonPositiveAmountIsReportedBeforeAMissingPrice() {
+        #expect(throws: TradeError.amountNotPositive) {
+            try engine.buy(usd: 0, from: wallet(usd: "100"), at: nil)
+        }
+    }
+
+    @Test func aStalePriceIsReportedBeforeTooLittleBitcoin() {
+        #expect(throws: TradeError.stalePrice) {
+            try lateEngine.sell(btc: 2, from: wallet(btc: "1"), at: price("60000"))
+        }
+    }
+
+    @Test func aRepeatedIDIsReportedBeforeAnInvalidAmount() {
+        let id = UUID()
+        let funded = wallet(usd: "100", btc: "1")
+
+        #expect(throws: TradeError.duplicateTrade) {
+            try engine.buy(id: id, usd: 0, from: funded, at: price("60000"), completed: [id])
+        }
+        #expect(throws: TradeError.duplicateTrade) {
+            try engine.sell(id: id, btc: 0, from: funded, at: price("60000"), completed: [id])
+        }
+    }
+}
+
 struct StartingWalletTests {
     @Test func aNewWalletHasTenThousandDollarsAndNoBitcoin() {
         #expect(Wallet.starting == wallet(usd: "10000"))
