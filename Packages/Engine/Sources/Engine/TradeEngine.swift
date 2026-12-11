@@ -3,10 +3,11 @@ import Model
 
 public enum TradeError: Error, Equatable {
     case amountNotPositive, noPrice, stalePrice, insufficientUSD,
-        insufficientBTC, amountTooSmall
+        insufficientBTC, amountTooSmall, duplicateTrade
 }
 
 public struct TradeResult: Equatable, Sendable {
+    public let id: UUID
     public let wallet: Wallet
     /// Only a sell realises profit or loss; a buy has none.
     public let realisedProfit: Money?
@@ -22,10 +23,15 @@ public struct TradeEngine: Sendable {
     }
 
     public func buy(
+        id: UUID,
         usd: Decimal,
         from wallet: Wallet,
-        at snapshot: PriceSnapshot?
+        at snapshot: PriceSnapshot?,
+        completed: Set<UUID>
     ) throws(TradeError) -> TradeResult {
+        guard !completed.contains(id) else {
+            throw .duplicateTrade
+        }
         let spent = Money(usd, .usd).amount
         guard spent > 0 else {
             throw .amountNotPositive
@@ -48,14 +54,20 @@ public struct TradeEngine: Sendable {
             btc: held + received,
             averageCost: averageCost
         )
-        return TradeResult(wallet: after, realisedProfit: nil)
+        return TradeResult(id: id, wallet: after, realisedProfit: nil)
     }
 
     public func sell(
+        id: UUID,
         btc: Decimal,
         from wallet: Wallet,
-        at snapshot: PriceSnapshot?
+        at snapshot: PriceSnapshot?,
+        completed: Set<UUID>
     ) throws(TradeError) -> TradeResult {
+        guard !completed.contains(id) else {
+            throw .duplicateTrade
+        }
+
         let sold = Money(btc, .btc).amount
         guard sold > 0 else {
             throw .amountNotPositive
@@ -77,20 +89,26 @@ public struct TradeEngine: Sendable {
             averageCost: wallet.averageCost
         )
         return TradeResult(
+            id: id,
             wallet: after,
             realisedProfit: Money((price - wallet.averageCost) * sold, .usd)
         )
     }
 
-    public func unrealisedProfit(of wallet: Wallet, at price: Decimal) -> Money
-    {
+    public func unrealisedProfit(
+        of wallet: Wallet,
+        at price: Decimal
+    ) -> Money {
         Money((price - wallet.averageCost) * wallet.btcBalance.amount, .usd)
     }
 
-    private func tradablePrice(_ snapshot: PriceSnapshot?) throws(TradeError)
-        -> Decimal
-    {
-        guard let snapshot, snapshot.price > 0 else {
+    private func tradablePrice(
+        _ snapshot: PriceSnapshot?
+    ) throws(TradeError) -> Decimal {
+        guard
+            let snapshot,
+            snapshot.price > 0
+        else {
             throw .noPrice
         }
         guard !stalePriceRule.isStale(snapshot) else {

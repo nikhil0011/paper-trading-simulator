@@ -9,6 +9,36 @@ private let engine = TradeEngine(
     stalePriceRule: StalePriceRule(time: FixedTime(now: received))
 )
 
+extension TradeEngine {
+    fileprivate func buy(
+        usd: Decimal,
+        from wallet: Wallet,
+        at snapshot: PriceSnapshot?
+    ) throws(TradeError) -> TradeResult {
+        try buy(
+            id: UUID(),
+            usd: usd,
+            from: wallet,
+            at: snapshot,
+            completed: []
+        )
+    }
+
+    fileprivate func sell(
+        btc: Decimal,
+        from wallet: Wallet,
+        at snapshot: PriceSnapshot?
+    ) throws(TradeError) -> TradeResult {
+        try sell(
+            id: UUID(),
+            btc: btc,
+            from: wallet,
+            at: snapshot,
+            completed: []
+        )
+    }
+}
+
 private func price(_ text: String) -> PriceSnapshot {
     PriceSnapshot(price: decimal(text), receivedAt: received)
 }
@@ -256,6 +286,69 @@ struct UnrealisedProfitTests {
 
     @Test func withNoBitcoinThereIsNone() {
         #expect(engine.unrealisedProfit(of: .starting, at: 70_000) == usd("0"))
+    }
+}
+
+struct DuplicateTradeTests {
+    private let id = UUID()
+    private let funded = wallet(usd: "100", btc: "1")
+
+    private func buy(
+        _ orderID: UUID,
+        from wallet: Wallet,
+        completed: Set<UUID>
+    ) throws(TradeError) -> TradeResult {
+        try engine.buy(
+            id: orderID,
+            usd: 100,
+            from: wallet,
+            at: price("60000"),
+            completed: completed
+        )
+    }
+
+    private func sell(
+        _ orderID: UUID,
+        completed: Set<UUID>
+    ) throws(TradeError) -> TradeResult {
+        try engine.sell(
+            id: orderID,
+            btc: 1,
+            from: funded,
+            at: price("60000"),
+            completed: completed
+        )
+    }
+
+    @Test func theResultCarriesTheOrderID() throws {
+        #expect(try buy(id, from: funded, completed: []).id == id)
+        #expect(try sell(id, completed: []).id == id)
+    }
+
+    @Test func aDifferentOrderGoesThrough() throws {
+        let result = try buy(UUID(), from: funded, completed: [id])
+
+        #expect(result.wallet.usdBalance == usd("0"))
+    }
+
+    @Test func aRepeatedBuyIsRejected() {
+        #expect(throws: TradeError.duplicateTrade) {
+            try buy(id, from: funded, completed: [id])
+        }
+    }
+
+    @Test func aRepeatedSellIsRejected() {
+        #expect(throws: TradeError.duplicateTrade) {
+            try sell(id, completed: [id])
+        }
+    }
+
+    @Test func aRepeatIsReportedEvenWhenItCouldNoLongerBeAfforded() throws {
+        let first = try buy(id, from: funded, completed: [])
+
+        #expect(throws: TradeError.duplicateTrade) {
+            try buy(id, from: first.wallet, completed: [first.id])
+        }
     }
 }
 
