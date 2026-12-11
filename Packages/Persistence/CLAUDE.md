@@ -12,6 +12,8 @@ SwiftData database behind a repository protocol.
 
 ## Rules
 - One plain actor owns the container and runs trades one at a time. Not `@ModelActor`: one created from the main actor works on the main thread.
+- Every write ends in the injected `save`, so a test can make it fail.
+- Reset deletes row by row: a batch delete would not wait for the save.
 - Open a database only through `SwiftDataWalletStore.makeContainer`: SwiftData can crash when two create tables at once.
 - `TradeModel.orderID` is not `.unique`: SwiftData silently overwrites the old row on a repeat instead of refusing it.
 - Each trade makes a fresh `ModelContext`, changes everything, and saves once at the end. A failed save leaves nothing behind.

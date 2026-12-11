@@ -2,6 +2,7 @@ import Foundation
 import Model
 import SwiftData
 import Testing
+import os
 
 @testable import Persistence
 
@@ -36,6 +37,39 @@ private func result(for id: UUID) -> TradeResult {
         wallet: exact,
         realisedProfit: Money(decimal("-15000.01"), .usd)
     )
+}
+
+private struct SaveFailed: Error {}
+
+/// A store whose saves fail while `failing` is true.
+private func storeThatCanFail(
+    url: URL,
+    failing: OSAllocatedUnfairLock<Bool>
+) throws -> SwiftDataWalletStore {
+    try SwiftDataWalletStore(url: url) { context in
+        if failing.withLock({ $0 }) {
+            throw SaveFailed()
+        }
+        try context.save()
+    }
+}
+
+private func fill(
+    _ store: SwiftDataWalletStore,
+    _ id: UUID,
+    leaving wallet: Wallet
+) async throws -> TradeRecord {
+    try await store.trade(order(id)) { _, _ throws(TradeError) in
+        TradeResult(
+            id: id,
+            side: .buy,
+            btcAmount: Money(1, .btc),
+            usdAmount: Money(100, .usd),
+            price: 100,
+            wallet: wallet,
+            realisedProfit: nil
+        )
+    }
 }
 
 struct SwiftDataWalletStoreTests {
@@ -123,5 +157,45 @@ struct SwiftDataWalletStoreTests {
         await #expect(throws: WalletStoreError.unreadable(text)) {
             try await store.wallet()
         }
+    }
+
+    @Test func aFailedSaveLeavesNothingAndDoesNotLeakIntoTheNextOne() async throws {
+        let failing = OSAllocatedUnfairLock(initialState: false)
+        let store = try storeThatCanFail(url: url, failing: failing)
+        let afterFirst = Wallet(usd: 9_900, btc: 1, averageCost: 100)
+        let first = try await fill(store, UUID(), leaving: afterFirst)
+
+        failing.withLock { $0 = true }
+        let id = UUID()
+        await #expect(throws: SaveFailed.self) {
+            try await fill(store, id, leaving: Wallet(usd: 1, btc: 99))
+        }
+        #expect(try await store.wallet() == afterFirst)
+        #expect(try await store.trades() == [first])
+        #expect(try await open().wallet() == afterFirst)
+        #expect(try await open().trades() == [first])
+
+        failing.withLock { $0 = false }
+        let afterRetry = Wallet(usd: 9_800, btc: 2, averageCost: 100)
+        let retried = try await fill(store, id, leaving: afterRetry)
+
+        #expect(retried.number == 2)
+        #expect(try await open().wallet() == afterRetry)
+        #expect(try await open().trades() == [first, retried])
+    }
+
+    @Test func aFailedResetKeepsTheWalletAndTheHistory() async throws {
+        let failing = OSAllocatedUnfairLock(initialState: false)
+        let store = try storeThatCanFail(url: url, failing: failing)
+        let wallet = Wallet(usd: 9_900, btc: 1, averageCost: 100)
+        let saved = try await fill(store, UUID(), leaving: wallet)
+
+        failing.withLock { $0 = true }
+        await #expect(throws: SaveFailed.self) {
+            try await store.reset()
+        }
+
+        #expect(try await open().wallet() == wallet)
+        #expect(try await open().trades() == [saved])
     }
 }

@@ -1,7 +1,9 @@
 import Foundation
 import SwiftData
 
-// Amounts are stored as text: SwiftData would keep a `Decimal` as a `Double`.
+typealias WalletModel = WalletSchemaV1.WalletModel
+typealias TradeModel = WalletSchemaV1.TradeModel
+
 enum WalletSchemaV1: VersionedSchema {
     static var versionIdentifier: Schema.Version {
         Schema.Version(1, 0, 0)
@@ -24,11 +26,9 @@ enum WalletSchemaV1: VersionedSchema {
     }
 
     @Model final class TradeModel {
-        // Not `.unique`: SwiftData would silently overwrite the old row with a repeat.
         var orderID: UUID
         var number: Int
         var side: String
-        // `nil` for a filled trade.
         var refusalReason: String?
         var btcAmount: String?
         var usdAmount: String?
@@ -69,6 +69,3 @@ enum WalletMigrationPlan: SchemaMigrationPlan {
         []
     }
 }
-
-typealias WalletModel = WalletSchemaV1.WalletModel
-typealias TradeModel = WalletSchemaV1.TradeModel

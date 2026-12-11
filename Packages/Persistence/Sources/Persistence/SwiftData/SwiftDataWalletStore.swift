@@ -2,17 +2,25 @@ import Foundation
 import Model
 import SwiftData
 
-/// Create one per database: the actor can only queue its own requests.
+typealias ContextSave = @Sendable (ModelContext) throws -> Void
+
 public actor SwiftDataWalletStore: WalletStore {
-    // SwiftData can crash when two databases create their tables at the same moment.
     private static let opening = NSLock()
-    // Not `@ModelActor`: one created from the main actor does its work on the main thread.
     private let container: ModelContainer
     private let startingWallet: Wallet
+    private let save: ContextSave
 
     public init(url: URL, startingWallet: Wallet = .starting) throws {
+        try self.init(url: url, startingWallet: startingWallet) { context in
+            try context.save()
+        }
+    }
+
+    // Lets a test make a save fail: a real failure cannot be produced on demand.
+    init(url: URL, startingWallet: Wallet = .starting, save: @escaping ContextSave) throws {
         container = try Self.makeContainer(url: url)
         self.startingWallet = startingWallet
+        self.save = save
     }
 
     static func makeContainer(url: URL) throws -> ModelContainer {
@@ -34,7 +42,6 @@ public actor SwiftDataWalletStore: WalletStore {
         return try newContext().fetch(oldestFirst).map { try $0.record() }
     }
 
-    /// One context and one save, so the wallet and the history change together or not at all.
     @discardableResult
     public func trade(_ order: TradeOrder, decide: TradeDecision) throws -> TradeRecord {
         let context = newContext()
@@ -53,13 +60,12 @@ public actor SwiftDataWalletStore: WalletStore {
         } else {
             context.insert(WalletModel(answer.wallet))
         }
-        try context.save()
+        try save(context)
         return answer.record
     }
 
     public func reset() throws {
         let context = newContext()
-        // Row by row: a batch delete would not wait for the save.
         for trade in try context.fetch(FetchDescriptor<TradeModel>()) {
             context.delete(trade)
         }
@@ -67,10 +73,9 @@ public actor SwiftDataWalletStore: WalletStore {
             context.delete(wallet)
         }
         context.insert(WalletModel(.starting))
-        try context.save()
+        try save(context)
     }
 
-    // A new one each time, so changes left behind by a failure cannot reach a later save.
     private func newContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false
