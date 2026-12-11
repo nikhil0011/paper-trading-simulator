@@ -42,7 +42,6 @@ enum CandleDecoder {
         )
     }
 
-    // `Decimal(string:)` alone would read "12abc" as 12.
     private static func amount(_ text: String) throws(RESTError) -> Decimal {
         guard
             text.wholeMatch(of: /[0-9]+(\.[0-9]+)?/) != nil,
