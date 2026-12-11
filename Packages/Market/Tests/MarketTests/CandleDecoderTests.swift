@@ -107,6 +107,17 @@ struct CandleServiceTests {
         #expect(asked == "\(base)?symbol=BTCUSDT&interval=\(code)&limit=500")
     }
 
+    @Test func itUsesTheEndpointsItWasGiven() async throws {
+        let transport = FakeTransport([.status(200, body: "[]")])
+        let endpoints = ExchangeEndpoints(restBase: URL(string: "https://example.com")!)
+        let client = RESTClient(transport: transport) { _ in }
+
+        _ = try await CandleService(client: client, endpoints: endpoints)
+            .candles(for: .btcUSD, interval: .standard)
+
+        #expect(await transport.requests.first?.url?.host() == "example.com")
+    }
+
     @Test func itReturnsTheDecodedCandles() async throws {
         let body = String(decoding: reply(row()), as: UTF8.self)
         let transport = FakeTransport([.status(200, body: body)])

@@ -33,7 +33,6 @@ enum CandleMerge {
         else {
             return rest
         }
-        // The REST close wins: a candle has no receive time, so "later" cannot be told.
         return Candle(
             openTime: rest.openTime,
             open: rest.open,
