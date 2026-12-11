@@ -5,9 +5,7 @@ import Testing
 @testable import Engine
 
 private let received = ContinuousClock.now
-private let engine = TradeEngine(
-    stalePriceRule: StalePriceRule(time: FixedTime(now: received))
-)
+private let engine = TradeEngine(stalePriceRule: StalePriceRule(time: FixedTime(now: received)))
 
 extension TradeEngine {
     fileprivate func buy(
@@ -15,13 +13,7 @@ extension TradeEngine {
         from wallet: Wallet,
         at snapshot: PriceSnapshot?
     ) throws(TradeError) -> TradeResult {
-        try buy(
-            id: UUID(),
-            usd: usd,
-            from: wallet,
-            at: snapshot,
-            completed: []
-        )
+        try buy(id: UUID(), usd: usd, from: wallet, at: snapshot, completed: [])
     }
 
     fileprivate func sell(
@@ -29,13 +21,7 @@ extension TradeEngine {
         from wallet: Wallet,
         at snapshot: PriceSnapshot?
     ) throws(TradeError) -> TradeResult {
-        try sell(
-            id: UUID(),
-            btc: btc,
-            from: wallet,
-            at: snapshot,
-            completed: []
-        )
+        try sell(id: UUID(), btc: btc, from: wallet, at: snapshot, completed: [])
     }
 }
 
@@ -43,16 +29,8 @@ private func price(_ text: String) -> PriceSnapshot {
     PriceSnapshot(price: decimal(text), receivedAt: received)
 }
 
-private func wallet(
-    usd: String = "0",
-    btc: String = "0",
-    averageCost: String = "0"
-) -> Wallet {
-    Wallet(
-        usd: decimal(usd),
-        btc: decimal(btc),
-        averageCost: decimal(averageCost)
-    )
+private func wallet(usd: String = "0", btc: String = "0", averageCost: String = "0") -> Wallet {
+    Wallet(usd: decimal(usd), btc: decimal(btc), averageCost: decimal(averageCost))
 }
 
 struct BuyTests {
@@ -61,50 +39,32 @@ struct BuyTests {
         let after = try engine.buy(usd: 100, from: before, at: price("60000"))
             .wallet
 
-        #expect(
-            after == wallet(usd: "400", btc: "1.00166666", averageCost: "60000")
-        )
+        #expect(after == wallet(usd: "400", btc: "1.00166666", averageCost: "60000"))
     }
 
     @Test func theExactBalanceCanBeSpent() throws {
         let funded = wallet(usd: "300.00")
-        let after = try engine.buy(
-            usd: decimal("300.00"),
-            from: funded,
-            at: price("60000")
-        ).wallet
+        let after = try engine.buy(usd: decimal("300.00"), from: funded, at: price("60000")).wallet
 
         #expect(after == wallet(usd: "0", btc: "0.005", averageCost: "60000"))
     }
 
     @Test func spendingOneCentMoreThanTheBalanceIsRejected() {
         #expect(throws: TradeError.insufficientUSD) {
-            try engine.buy(
-                usd: decimal("300.01"),
-                from: wallet(usd: "300.00"),
-                at: price("60000")
-            )
+            try engine.buy(usd: decimal("300.01"), from: wallet(usd: "300.00"), at: price("60000"))
         }
     }
 
     @Test(arguments: ["0", "-5", "0.001"])
     func anAmountThatIsNotPositiveIsRejected(amount: String) {
         #expect(throws: TradeError.amountNotPositive) {
-            try engine.buy(
-                usd: decimal(amount),
-                from: wallet(usd: "300"),
-                at: price("60000")
-            )
+            try engine.buy(usd: decimal(amount), from: wallet(usd: "300"), at: price("60000"))
         }
     }
 
     @Test func anAmountThatBuysNothingIsRejected() {
         #expect(throws: TradeError.amountTooSmall) {
-            try engine.buy(
-                usd: decimal("0.01"),
-                from: wallet(usd: "300"),
-                at: price("2000000")
-            )
+            try engine.buy(usd: decimal("0.01"), from: wallet(usd: "300"), at: price("2000000"))
         }
     }
 }
@@ -112,25 +72,14 @@ struct BuyTests {
 struct SellTests {
     @Test func sellingTakesTheBitcoinAndCreditsDollars() throws {
         let before = wallet(usd: "5", btc: "0.003", averageCost: "50000")
-        let after = try engine.sell(
-            btc: decimal("0.001"),
-            from: before,
-            at: price("60000")
-        ).wallet
+        let after = try engine.sell(btc: decimal("0.001"), from: before, at: price("60000")).wallet
 
         #expect(after == wallet(usd: "65", btc: "0.002", averageCost: "50000"))
     }
 
     @Test(arguments: [("1234.564666", "1234.56"), ("1234.565", "1234.57")])
-    func dollarsReceivedAreRoundedToTheNearestCent(
-        market: String,
-        credited: String
-    ) throws {
-        let after = try engine.sell(
-            btc: 1,
-            from: wallet(btc: "1"),
-            at: price(market)
-        ).wallet
+    func dollarsReceivedAreRoundedToTheNearestCent(market: String, credited: String) throws {
+        let after = try engine.sell(btc: 1, from: wallet(btc: "1"), at: price(market)).wallet
 
         #expect(after == wallet(usd: credited))
     }
@@ -148,21 +97,13 @@ struct SellTests {
     @Test(arguments: ["0", "-1", "0.000000001"])
     func anAmountThatIsNotPositiveIsRejected(amount: String) {
         #expect(throws: TradeError.amountNotPositive) {
-            try engine.sell(
-                btc: decimal(amount),
-                from: wallet(btc: "1"),
-                at: price("60000")
-            )
+            try engine.sell(btc: decimal(amount), from: wallet(btc: "1"), at: price("60000"))
         }
     }
 
     @Test func anAmountThatEarnsNothingIsRejected() {
         #expect(throws: TradeError.amountTooSmall) {
-            try engine.sell(
-                btc: decimal("0.00000001"),
-                from: wallet(btc: "1"),
-                at: price("60000")
-            )
+            try engine.sell(btc: decimal("0.00000001"), from: wallet(btc: "1"), at: price("60000"))
         }
     }
 }
@@ -239,22 +180,14 @@ struct AverageCostTests {
         market: String,
         profit: String
     ) throws {
-        let result = try engine.sell(
-            btc: decimal(amount),
-            from: twoBuys(),
-            at: price(market)
-        )
+        let result = try engine.sell(btc: decimal(amount), from: twoBuys(), at: price(market))
 
         #expect(result.realisedProfit == usd(profit))
         #expect(result.wallet.averageCost == 65_000)
     }
 
     @Test func sellingEverythingClearsTheAverage() throws {
-        let result = try engine.sell(
-            btc: 2,
-            from: twoBuys(),
-            at: price("80000")
-        )
+        let result = try engine.sell(btc: 2, from: twoBuys(), at: price("80000"))
 
         #expect(result.wallet.averageCost == 0)
     }
@@ -262,11 +195,7 @@ struct AverageCostTests {
     @Test func theAverageIsNotRoundedToCents() throws {
         let first = try engine.buy(usd: 100, from: start, at: price("100"))
             .wallet
-        let second = try engine.buy(
-            usd: decimal("200.02"),
-            from: first,
-            at: price("100.01")
-        ).wallet
+        let second = try engine.buy(usd: decimal("200.02"), from: first, at: price("100.01")).wallet
         let result = try engine.sell(btc: 3, from: second, at: price("100.01"))
 
         #expect(result.realisedProfit == usd("0.01"))
@@ -307,17 +236,8 @@ struct DuplicateTradeTests {
         )
     }
 
-    private func sell(
-        _ orderID: UUID,
-        completed: Set<UUID>
-    ) throws(TradeError) -> TradeResult {
-        try engine.sell(
-            id: orderID,
-            btc: 1,
-            from: funded,
-            at: price("60000"),
-            completed: completed
-        )
+    private func sell(_ orderID: UUID, completed: Set<UUID>) throws(TradeError) -> TradeResult {
+        try engine.sell(id: orderID, btc: 1, from: funded, at: price("60000"), completed: completed)
     }
 
     @Test func theResultCarriesTheOrderID() throws {
@@ -365,11 +285,7 @@ struct TradeDetailTests {
 
     @Test func aSellReportsWhatWasTraded() throws {
         let held = wallet(btc: "1")
-        let result = try engine.sell(
-            btc: decimal("0.5"),
-            from: held,
-            at: price("60000")
-        )
+        let result = try engine.sell(btc: decimal("0.5"), from: held, at: price("60000"))
 
         #expect(result.side == .sell)
         #expect(result.btcAmount == Money(decimal("0.5"), .btc))

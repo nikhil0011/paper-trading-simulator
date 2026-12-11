@@ -7,10 +7,7 @@ let package = Package(
     products: [.library(name: "Persistence", targets: ["Persistence"])],
     dependencies: [.package(path: "../Model")],
     targets: [
-        .target(
-            name: "Persistence",
-            dependencies: [.product(name: "Model", package: "Model")]
-        ),
+        .target(name: "Persistence", dependencies: [.product(name: "Model", package: "Model")]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence"]),
     ]
 )

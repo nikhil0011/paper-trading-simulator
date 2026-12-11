@@ -35,8 +35,7 @@ public struct TradeEngine: Sendable {
             throw .amountTooSmall
         }
         let held = wallet.btcBalance.amount
-        let averageCost =
-            (held * wallet.averageCost + received * price) / (held + received)
+        let averageCost = (held * wallet.averageCost + received * price) / (held + received)
         let after = Wallet(
             usd: wallet.usdBalance.amount - spent,
             btc: held + received,
@@ -95,16 +94,11 @@ public struct TradeEngine: Sendable {
         )
     }
 
-    public func unrealisedProfit(
-        of wallet: Wallet,
-        at price: Decimal
-    ) -> Money {
+    public func unrealisedProfit(of wallet: Wallet, at price: Decimal) -> Money {
         Money((price - wallet.averageCost) * wallet.btcBalance.amount, .usd)
     }
 
-    private func tradablePrice(
-        _ snapshot: PriceSnapshot?
-    ) throws(TradeError) -> Decimal {
+    private func tradablePrice(_ snapshot: PriceSnapshot?) throws(TradeError) -> Decimal {
         guard
             let snapshot,
             snapshot.price > 0

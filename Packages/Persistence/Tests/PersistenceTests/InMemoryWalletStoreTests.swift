@@ -7,20 +7,11 @@ import Testing
 private let after = Wallet(usd: 9_900, btc: 1, averageCost: 100)
 
 private func order(_ id: UUID = UUID(), side: TradeSide = .buy) -> TradeOrder {
-    TradeOrder(
-        id: id,
-        side: side,
-        amount: 100,
-        price: 100,
-        date: Date(timeIntervalSince1970: 0)
-    )
+    TradeOrder(id: id, side: side, amount: 100, price: 100, date: Date(timeIntervalSince1970: 0))
 }
 
 /// Stands in for the engine: Persistence must not import it.
-private func fill(
-    _ id: UUID,
-    unlessIn completed: Set<UUID>
-) throws(TradeError) -> TradeResult {
+private func fill(_ id: UUID, unlessIn completed: Set<UUID>) throws(TradeError) -> TradeResult {
     guard !completed.contains(id) else {
         throw .duplicateTrade
     }
@@ -72,13 +63,8 @@ struct InMemoryWalletStoreTests {
     }
 
     @Test(arguments: [TradeSide.buy, .sell])
-    func aRefusedTradeIsRecordedAndChangesNoBalance(
-        side: TradeSide
-    ) async throws {
-        let record = try await store.refuseOrder(
-            order(side: side),
-            because: .stalePrice
-        )
+    func aRefusedTradeIsRecordedAndChangesNoBalance(side: TradeSide) async throws {
+        let record = try await store.refuseOrder(order(side: side), because: .stalePrice)
 
         #expect(record.status == .refused(.stalePrice))
         #expect((record.usdAmount != nil) == (side == .buy))
@@ -131,8 +117,7 @@ struct InMemoryWalletStoreTests {
         #expect(await store.trades().map(\.number) == [1, 2, 3])
     }
 
-    @Test func resetRestoresTheStartingWalletAndClearsTheHistory() async throws
-    {
+    @Test func resetRestoresTheStartingWalletAndClearsTheHistory() async throws {
         try await store.fillOrder(UUID())
 
         await store.reset()

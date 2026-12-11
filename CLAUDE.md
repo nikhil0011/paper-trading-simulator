@@ -25,7 +25,8 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 ## Rules
 - Test first for Model, Engine and Market rules: write the failing test, see it fail, make it pass. Name tests as behaviours. Persistence and view models get tests after the code. UI, chart and polish are checked by running the app.
 - Comment only the why, and only when needed. `///` only on public API another module uses. No commented-out code.
-- Swift lines up to 80 characters. A call or declaration that fits stays on one line; otherwise one parameter per line.
+- Swift lines up to 100 characters. A call or declaration that fits stays on one line; otherwise one parameter per line.
+- One `case` per line in an enum.
 - `guard` and `do`/`catch` are always written over several lines, never `{ ... }` on one line.
 - A `guard` with two or more conditions puts each on its own line, with `else {` on its own line.
 - Format with `xcrun swift-format format --in-place --recursive Packages PaperTrader PaperTraderTests`.

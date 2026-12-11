@@ -13,10 +13,7 @@ struct StalePriceRealClockTests {
     // Really waits: a provider that returned a frozen instant would pass every
     // other test.
     @Test func aPriceBecomesStaleAsRealTimePasses() async throws {
-        let rule = StalePriceRule(
-            time: ContinuousTimeProvider(),
-            maximumAge: .milliseconds(50)
-        )
+        let rule = StalePriceRule(time: ContinuousTimeProvider(), maximumAge: .milliseconds(50))
         let snapshot = PriceSnapshot(price: 100, receivedAt: .now)
 
         try await Task.sleep(for: .milliseconds(100))

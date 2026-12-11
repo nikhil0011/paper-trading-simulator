@@ -12,10 +12,7 @@ public struct Money: Equatable, Sendable {
     public let currency: Currency
 
     public init(_ amount: Decimal, _ currency: Currency) {
-        self.amount = amount.rounded(
-            currency.decimalPlaces,
-            currency.roundingMode
-        )
+        self.amount = amount.rounded(currency.decimalPlaces, currency.roundingMode)
         self.currency = currency
     }
 
@@ -26,10 +23,7 @@ public struct Money: Equatable, Sendable {
 
     public func subtracting(_ other: Money) throws(MoneyError) -> Money {
         try requireSameCurrency(as: other)
-        return Money(
-            amount - other.amount,
-            currency
-        )
+        return Money(amount - other.amount, currency)
     }
 
     public func multiplied(by factor: Decimal) -> Money {
@@ -38,20 +32,14 @@ public struct Money: Equatable, Sendable {
 
     private func requireSameCurrency(as other: Money) throws(MoneyError) {
         guard currency == other.currency else {
-            throw .currencyMismatch(
-                currency,
-                other.currency
-            )
+            throw .currencyMismatch(currency, other.currency)
         }
     }
 }
 
 // Private on purpose: only Money rounds.
 extension Decimal {
-    fileprivate func rounded(
-        _ places: Int,
-        _ mode: NSDecimalNumber.RoundingMode
-    ) -> Decimal {
+    fileprivate func rounded(_ places: Int, _ mode: NSDecimalNumber.RoundingMode) -> Decimal {
         var value = self
         var result = Decimal()
         NSDecimalRound(&result, &value, places, mode)

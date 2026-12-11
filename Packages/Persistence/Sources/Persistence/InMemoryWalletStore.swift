@@ -19,10 +19,7 @@ public actor InMemoryWalletStore: WalletStore {
     }
 
     @discardableResult
-    public func trade(
-        _ order: TradeOrder,
-        decide: TradeDecision
-    ) throws -> TradeRecord {
+    public func trade(_ order: TradeOrder, decide: TradeDecision) throws -> TradeRecord {
         let completed = Set(savedTrades.map(\.id))
         let number = savedTrades.count + 1
         let record: TradeRecord

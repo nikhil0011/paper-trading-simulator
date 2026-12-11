@@ -9,13 +9,7 @@ public struct TradeOrder: Equatable, Sendable {
     public let price: Decimal?
     public let date: Date
 
-    public init(
-        id: UUID,
-        side: TradeSide,
-        amount: Decimal,
-        price: Decimal?,
-        date: Date
-    ) {
+    public init(id: UUID, side: TradeSide, amount: Decimal, price: Decimal?, date: Date) {
         self.id = id
         self.side = side
         self.amount = amount
