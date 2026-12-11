@@ -352,6 +352,32 @@ struct DuplicateTradeTests {
     }
 }
 
+struct TradeDetailTests {
+    @Test func aBuyReportsWhatWasTraded() throws {
+        let funded = wallet(usd: "500")
+        let result = try engine.buy(usd: 100, from: funded, at: price("60000"))
+
+        #expect(result.side == .buy)
+        #expect(result.usdAmount == usd("100"))
+        #expect(result.btcAmount == Money(decimal("0.00166666"), .btc))
+        #expect(result.price == 60_000)
+    }
+
+    @Test func aSellReportsWhatWasTraded() throws {
+        let held = wallet(btc: "1")
+        let result = try engine.sell(
+            btc: decimal("0.5"),
+            from: held,
+            at: price("60000")
+        )
+
+        #expect(result.side == .sell)
+        #expect(result.btcAmount == Money(decimal("0.5"), .btc))
+        #expect(result.usdAmount == usd("30000"))
+        #expect(result.price == 60_000)
+    }
+}
+
 struct StartingWalletTests {
     @Test func aNewWalletHasTenThousandDollarsAndNoBitcoin() {
         #expect(Wallet.starting == wallet(usd: "10000"))

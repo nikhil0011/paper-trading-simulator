@@ -1,18 +1,6 @@
 import Foundation
 import Model
 
-public enum TradeError: Error, Equatable {
-    case amountNotPositive, noPrice, stalePrice, insufficientUSD,
-        insufficientBTC, amountTooSmall, duplicateTrade
-}
-
-public struct TradeResult: Equatable, Sendable {
-    public let id: UUID
-    public let wallet: Wallet
-    /// Only a sell realises profit or loss; a buy has none.
-    public let realisedProfit: Money?
-}
-
 /// Decides every trade. It returns a new wallet or throws, so a refused trade
 /// cannot change a balance.
 public struct TradeEngine: Sendable {
@@ -54,7 +42,15 @@ public struct TradeEngine: Sendable {
             btc: held + received,
             averageCost: averageCost
         )
-        return TradeResult(id: id, wallet: after, realisedProfit: nil)
+        return TradeResult(
+            id: id,
+            side: .buy,
+            btcAmount: Money(received, .btc),
+            usdAmount: Money(spent, .usd),
+            price: price,
+            wallet: after,
+            realisedProfit: nil
+        )
     }
 
     public func sell(
@@ -90,6 +86,10 @@ public struct TradeEngine: Sendable {
         )
         return TradeResult(
             id: id,
+            side: .sell,
+            btcAmount: Money(sold, .btc),
+            usdAmount: Money(received, .usd),
+            price: price,
             wallet: after,
             realisedProfit: Money((price - wallet.averageCost) * sold, .usd)
         )

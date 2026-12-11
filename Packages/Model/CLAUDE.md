@@ -5,6 +5,7 @@ Pure domain types. The bottom layer: it imports nothing else in this project.
 ## Owns
 - `Money` and `Currency`. One generic `Money`; `Currency` is a struct with a code and decimal places, with `Currency.usd` (2) and `Currency.btc` (8) as constants.
 - `Wallet` (`usdBalance` and `btcBalance`) and its starting value.
+- `TradeOrder`, `TradeResult`, `TradeRecord`, `TradeStatus`, `TradeSide` and `TradeError`.
 - `TimeProvider`, the monotonic time source that Engine and Market have injected.
 - `makeLogger(category:)`, the one place the logging subsystem is named. A module makes its logger in the file that first logs, with its module name as the category.
 - `Symbol`, `Candle`, `PriceTick` (one live price update; not a user's buy or sell) and `PriceSnapshot` (a price plus its device receive time).
