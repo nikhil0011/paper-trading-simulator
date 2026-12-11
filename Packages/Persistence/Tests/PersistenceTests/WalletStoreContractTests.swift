@@ -7,14 +7,17 @@ import Testing
 private let after = Wallet(usd: 9_900, btc: 1, averageCost: 100)
 
 private func order(_ id: UUID = UUID(), side: TradeSide = .buy) -> TradeOrder {
-    TradeOrder(id: id, side: side, amount: 100, price: 100, date: Date(timeIntervalSince1970: 0))
+    TradeOrder(
+        id: id,
+        side: side,
+        amount: 100,
+        price: 100,
+        date: Date(timeIntervalSince1970: 1_000)
+    )
 }
 
 /// Stands in for the engine: Persistence must not import it.
-private func fill(_ id: UUID, unlessIn completed: Set<UUID>) throws(TradeError) -> TradeResult {
-    guard !completed.contains(id) else {
-        throw .duplicateTrade
-    }
+private func fill(_ id: UUID) -> TradeResult {
     return TradeResult(
         id: id,
         side: .buy,
@@ -40,8 +43,8 @@ enum StoreKind: CaseIterable {
 extension WalletStore {
     @discardableResult
     fileprivate func fillOrder(_ id: UUID) async throws -> TradeRecord {
-        try await trade(order(id)) { _, completed throws(TradeError) in
-            try fill(id, unlessIn: completed)
+        try await trade(order(id)) { _, _ throws(TradeError) in
+            fill(id)
         }
     }
 
@@ -80,26 +83,72 @@ struct WalletStoreContractTests {
     @Test(arguments: StoreKind.allCases, [TradeSide.buy, .sell])
     func aRefusedTradeIsRecordedAndChangesNoBalance(kind: StoreKind, side: TradeSide) async throws {
         let store = try kind.makeStore()
-        let record = try await store.refuseOrder(order(side: side), because: .stalePrice)
+        let asked = order(side: side)
 
-        #expect(record.status == .refused(.stalePrice))
-        #expect((record.usdAmount != nil) == (side == .buy))
-        #expect((record.btcAmount != nil) == (side == .sell))
+        let record = try await store.refuseOrder(asked, because: .stalePrice)
+
+        let expected = TradeRecord(
+            id: asked.id,
+            number: 1,
+            side: side,
+            status: .refused(.stalePrice),
+            btcAmount: side == .sell ? Money(100, .btc) : nil,
+            usdAmount: side == .buy ? Money(100, .usd) : nil,
+            price: 100,
+            realisedProfit: nil,
+            executedAt: asked.date
+        )
+        #expect(record == expected)
         #expect(try await store.wallet() == .starting)
-        #expect(try await store.trades() == [record])
+        #expect(try await store.trades() == [expected])
     }
 
-    @Test(arguments: StoreKind.allCases) func aRepeatedOrderIsThrownAndNotRecorded(kind: StoreKind)
-        async throws
-    {
+    @Test(arguments: StoreKind.allCases)
+    func aFilledSellIsRecordedWithEveryDetail(kind: StoreKind) async throws {
         let store = try kind.makeStore()
-        let id = UUID()
-        try await store.fillOrder(id)
+        let asked = order(side: .sell)
+        let result = TradeResult(
+            id: asked.id,
+            side: .sell,
+            btcAmount: Money(2, .btc),
+            usdAmount: Money(300, .usd),
+            price: 150,
+            wallet: after,
+            realisedProfit: Money(50, .usd)
+        )
 
-        await #expect(throws: TradeError.duplicateTrade) {
-            try await store.fillOrder(id)
+        try await store.trade(asked) { _, _ throws(TradeError) in
+            result
         }
-        #expect(try await store.trades().count == 1)
+
+        let expected = TradeRecord(
+            id: asked.id,
+            number: 1,
+            side: .sell,
+            status: .filled,
+            btcAmount: Money(2, .btc),
+            usdAmount: Money(300, .usd),
+            price: 150,
+            realisedProfit: Money(50, .usd),
+            executedAt: asked.date
+        )
+        #expect(try await store.trades() == [expected])
+    }
+
+    @Test(arguments: StoreKind.allCases)
+    func theDecisionIsGivenTheCurrentWalletAndEveryUsedID(kind: StoreKind) async throws {
+        let store = try kind.makeStore()
+        let filled = UUID()
+        let refused = UUID()
+        try await store.fillOrder(filled)
+        try await store.refuseOrder(order(refused), because: .noPrice)
+        let next = UUID()
+
+        try await store.trade(order(next)) { wallet, completed throws(TradeError) in
+            #expect(wallet == after)
+            #expect(completed == [filled, refused])
+            return fill(next)
+        }
     }
 
     @Test(arguments: StoreKind.allCases)
@@ -110,7 +159,7 @@ struct WalletStoreContractTests {
 
         await #expect(throws: TradeError.duplicateTrade) {
             try await store.trade(order(id)) { _, _ throws(TradeError) in
-                try fill(id, unlessIn: [])
+                fill(id)
             }
         }
         #expect(try await store.trades().count == 1)
