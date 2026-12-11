@@ -49,13 +49,22 @@ private func spend(
     )
 }
 
+/// A fresh database file for each test, so tests cannot see each other's rows.
+func temporaryStoreURL() -> URL {
+    URL.temporaryDirectory.appending(path: "WalletStoreTests-\(UUID().uuidString).store")
+}
+
 /// Every store must pass the same tests. A new store is added here.
 enum StoreKind: CaseIterable {
     case inMemory
+    case swiftData
 
     func makeStore(wallet: Wallet = .starting) throws -> any WalletStore {
         switch self {
-        case .inMemory: InMemoryWalletStore(wallet: wallet)
+        case .inMemory:
+            return InMemoryWalletStore(wallet: wallet)
+        case .swiftData:
+            return try SwiftDataWalletStore(url: temporaryStoreURL(), startingWallet: wallet)
         }
     }
 }
