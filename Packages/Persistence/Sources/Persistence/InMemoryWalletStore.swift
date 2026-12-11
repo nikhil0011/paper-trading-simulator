@@ -20,20 +20,16 @@ public actor InMemoryWalletStore: WalletStore {
 
     @discardableResult
     public func trade(_ order: TradeOrder, decide: TradeDecision) throws -> TradeRecord {
-        let completed = Set(savedTrades.map(\.id))
-        let number = savedTrades.count + 1
-        let record: TradeRecord
-        do {
-            let result = try decide(currentWallet, completed)
-            currentWallet = result.wallet
-            record = TradeRecord(filled: result, order: order, number: number)
-        } catch .duplicateTrade {
-            throw TradeError.duplicateTrade
-        } catch {
-            record = TradeRecord(refused: error, order: order, number: number)
-        }
-        savedTrades.append(record)
-        return record
+        let answer = try TradeAnswer(
+            to: order,
+            wallet: currentWallet,
+            answered: Set(savedTrades.map(\.id)),
+            number: savedTrades.count + 1,
+            decide: decide
+        )
+        currentWallet = answer.wallet
+        savedTrades.append(answer.record)
+        return answer.record
     }
 
     public func reset() {

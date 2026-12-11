@@ -25,5 +25,7 @@ SwiftData database behind a repository protocol.
 
 ## Testing
 - Tests after the code.
+- Every `WalletStore` passes `WalletStoreContractTests`: add the new store to `StoreKind`.
+- Stores do not repeat the trade rules: `TradeAnswer` decides, the store loads and saves.
 - A failed save leaves nothing behind: throw before any change, and after partial changes but before the save.
 - Round-trip tests for every mapper.
