@@ -18,6 +18,7 @@ SwiftUI views, view models, navigation, and the Data folder (repositories that c
 - Colours come from the roles in `Theme/Colors.xcassets` and gaps from `Spacing`. No hex values or raw spacing numbers in views.
 - Text uses system styles and a String Catalog, with no hardcoded user-facing text. Use leading and trailing. Use one shared number and date formatter.
 - Up and down use an arrow or a sign as well as colour. Every control has an accessibility label, and a disabled Buy or Sell says why.
+- A market stream has one reader. Screens subscribe through `MarketRepository`, which never cancels its own.
 
 ## Testing
 - Every test suite that touches the container carries `@Suite(.container)`. Without it, parallel tests leak overrides into each other (measured: 39 of 40 cases).
