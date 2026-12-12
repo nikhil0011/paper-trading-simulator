@@ -13,7 +13,7 @@ public actor RESTClient {
     private let transport: any HTTPTransport
     private let retryPolicy: RetryPolicy
     private let sleep: Sleep
-    private let logger = makeLogger(category: "Market")
+    private let logger = makeLogger(category: .market)
 
     public init() {
         self.init(transport: URLSessionTransport())

@@ -7,7 +7,7 @@ public actor CandleLoader {
     private var entries: [Key: Entry] = [:]
     private let service: CandleService
     private let time: any TimeProvider
-    private let logger = makeLogger(category: "Market")
+    private let logger = makeLogger(category: .market)
 
     public init(service: CandleService, time: any TimeProvider = ContinuousTimeProvider()) {
         self.service = service

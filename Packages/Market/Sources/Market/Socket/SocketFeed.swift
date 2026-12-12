@@ -10,7 +10,7 @@ public actor SocketFeed {
     private let backoff: Backoff
     private let time: any TimeProvider
     private let sleep: Sleep
-    private let logger = makeLogger(category: "Market")
+    private let logger = makeLogger(category: .market)
 
     init(
         makeSocket: @escaping SocketMaker,

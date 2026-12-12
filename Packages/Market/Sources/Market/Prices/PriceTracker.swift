@@ -2,7 +2,7 @@ import Foundation
 import Model
 
 actor PriceTracker {
-    private static let logger = makeLogger(category: "Market")
+    private static let logger = makeLogger(category: .market)
     nonisolated let states: AsyncStream<PriceState>
     private var state = PriceState.noPrice {
         didSet {

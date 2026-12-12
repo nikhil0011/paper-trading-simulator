@@ -5,7 +5,7 @@ public struct CandleService: Sendable {
     private static let count = 500
     private let client: RESTClient
     private let endpoints: ExchangeEndpoints
-    private let logger = makeLogger(category: "Market")
+    private let logger = makeLogger(category: .market)
 
     public init(client: RESTClient) {
         self.init(client: client, endpoints: .binance)

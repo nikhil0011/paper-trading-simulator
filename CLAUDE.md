@@ -32,7 +32,7 @@ Native Swift and SwiftUI paper trading simulator for BTC/USD. iOS 17+, Swift 6, 
 - Type layout: stored properties first, no blank lines between them (internal `var`, internal `let`, `private(set) var`, `@Injected private var`, `private var`, `private let`), then private computed, `init`, nested types last. Extensions go below the body: internal members, one per conformance, private functions last. Private functions of a class, struct, actor or enum go in their own extension, last in the file, with `private` on each function. Views and view models keep their other methods in extensions too; services and small value types keep those in the body.
 - Format with `xcrun swift-format format --in-place --recursive Packages PaperTrader PaperTraderTests`.
 - Strict concurrency stays on. No detached tasks. No `@unchecked Sendable` without a comment saying why.
-- Log with a `Logger` made by `makeLogger(category:)` from Model, with the module name as the category. Never `print`. Never log balances, order details or payloads.
+- Log with a `Logger` made by `makeLogger(category:)` from Model, with the module's `LogCategory` case. Never `print`. Never log balances, order details or payloads.
 - Throw typed errors. Never `fatalError`.
 - Factory is the only third-party package, pinned to an exact version, and only the app target imports it. Do not add another package without asking. The four packages take dependencies through initializers, behind protocols.
 - Secrets live in local uncommitted config, never in source.

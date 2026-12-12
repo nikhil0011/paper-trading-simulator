@@ -1,7 +1,11 @@
 import OSLog
 
+public enum LogCategory: String {
+    case market = "Market"
+}
+
 /// The one place the logging subsystem is named. Each module builds its own
-/// logger from this, using its module name as the category.
-public func makeLogger(category: String) -> Logger {
-    Logger(subsystem: "com.papertrader.simulator", category: category)
+/// logger from this, with its module as the category.
+public func makeLogger(category: LogCategory) -> Logger {
+    Logger(subsystem: "com.papertrader.simulator", category: category.rawValue)
 }
