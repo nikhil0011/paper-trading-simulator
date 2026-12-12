@@ -8,8 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		10CC9E0DA23515926765A3F3 /* Spacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F3E149511C936A306D29F3 /* Spacing.swift */; };
-		1503842030CB057100D7F8A0 /* TestPlan.xctestplan in Resources */ = {isa = PBXBuildFile; fileRef = 1503841F30CB057000D7F8A0 /* TestPlan.xctestplan */; };
 		225FDAABD6B91DE58AFFCA78 /* Persistence in Frameworks */ = {isa = PBXBuildFile; productRef = 1492A0FAF6E94BA1F280CEE0 /* Persistence */; };
+		2E77EFA8516D865FC63EC088 /* PriceFeedDebugView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33D83FA0F7FAD69DACCE6152 /* PriceFeedDebugView.swift */; };
 		343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */ = {isa = PBXBuildFile; fileRef = B670D1944B0A18EDD5890021 /* CLAUDE.md */; };
 		4C23B2F694FEDE989B7CCCC9 /* ContainerIsolationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */; };
 		5D39B747E85CEEF742575F0D /* Engine in Frameworks */ = {isa = PBXBuildFile; productRef = 0F68D77C79E2BA4A47FADDCB /* Engine */; };
@@ -35,9 +35,9 @@
 
 /* Begin PBXFileReference section */
 		13E5408215DACE822E007398 /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Engine; path = Packages/Engine; sourceTree = SOURCE_ROOT; };
-		1503841F30CB057000D7F8A0 /* TestPlan.xctestplan */ = {isa = PBXFileReference; lastKnownFileType = text; path = TestPlan.xctestplan; sourceTree = "<group>"; };
 		16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperTraderApp.swift; sourceTree = "<group>"; };
 		24679F2C81D8E8C30292182B /* ThemePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePreview.swift; sourceTree = "<group>"; };
+		33D83FA0F7FAD69DACCE6152 /* PriceFeedDebugView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceFeedDebugView.swift; sourceTree = "<group>"; };
 		6E1020B5159C794584768900 /* PaperTrader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperTrader.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerIsolationTests.swift; sourceTree = "<group>"; };
 		ACDCBA78BB5137749E80B095 /* PaperTraderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaperTraderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -74,6 +74,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		01475D51AAA5DC580B835002 /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				33D83FA0F7FAD69DACCE6152 /* PriceFeedDebugView.swift */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
 		097436A10BEA48FBCE95DC5C /* PaperTraderTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -93,7 +101,6 @@
 		41A47D578F9C704A677E5D0C = {
 			isa = PBXGroup;
 			children = (
-				1503841F30CB057000D7F8A0 /* TestPlan.xctestplan */,
 				6E92408E06F3D12D333BE1BF /* Packages */,
 				90FA6C08928E7F0E5ADED5F4 /* PaperTrader */,
 				097436A10BEA48FBCE95DC5C /* PaperTraderTests */,
@@ -126,6 +133,7 @@
 			children = (
 				B670D1944B0A18EDD5890021 /* CLAUDE.md */,
 				16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */,
+				01475D51AAA5DC580B835002 /* Debug */,
 				27685F4F4DE74293FCD71D46 /* Dependencies */,
 				A168BEC818D495E3AD5E662A /* Theme */,
 			);
@@ -240,7 +248,6 @@
 			files = (
 				343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */,
 				69CDA7578C2369D549A3762E /* Colors.xcassets in Resources */,
-				1503842030CB057100D7F8A0 /* TestPlan.xctestplan in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -261,6 +268,7 @@
 			files = (
 				9E195BE73537AF2B07E27AD6 /* Container+Services.swift in Sources */,
 				D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */,
+				2E77EFA8516D865FC63EC088 /* PriceFeedDebugView.swift in Sources */,
 				10CC9E0DA23515926765A3F3 /* Spacing.swift in Sources */,
 				C62DDD6906D52213C099CC06 /* ThemePreview.swift in Sources */,
 			);
