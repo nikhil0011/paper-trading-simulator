@@ -30,7 +30,7 @@ REST candles and the live WebSocket price feed. It imports Model only.
 - `candles` and `prices` have one long-lived reader each. An `AsyncStream` ends for good when its reader is cancelled, so a screen's `.task` must not read them directly.
 - One `CandleLoader`, shared by the app: it owns the candle list for both REST and live. Raw candle messages are never dropped, or a closing candle is lost; only the published list is newest-only.
 - If the live source is unreachable, fall back to a clearly labelled mock feed.
-- `sendPing` can call its reply twice after a network drop. Wait for it with a stream, never a continuation.
+- Learn that a socket opened from its delegate, not from `sendPing`: a ping right after `resume` often gets no reply.
 
 ## Testing
 - Tests first for validation, merge, backoff, stale-price and reconnect rules.
