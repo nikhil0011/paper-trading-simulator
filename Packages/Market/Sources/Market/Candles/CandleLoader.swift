@@ -29,53 +29,26 @@ public actor CandleLoader {
         return stream
     }
 
-    /// The saved candles again after each live one. Ends when `messages` ends.
-    public func liveUpdates(
-        for symbol: Symbol,
-        interval: CandleInterval,
-        from messages: AsyncStream<PriceFeed.ReceivedMessage>
-    ) -> AsyncStream<CandleSet> {
-        // Each set is complete, so a slow reader only needs the newest.
-        let (stream, continuation) = AsyncStream.makeStream(
-            of: CandleSet.self,
-            bufferingPolicy: .bufferingNewest(1)
-        )
+    /// The saved candles with a live one merged in, or `nil` if it changes nothing.
+    func add(_ data: Data, for symbol: Symbol, interval: CandleInterval) -> CandleSet? {
         let key = Key(symbol: symbol, interval: interval)
-        let work = Task {
-            for await message in messages {
-                apply(message.data, to: key, continuation)
-            }
-            continuation.finish()
-        }
-        continuation.onTermination = { _ in work.cancel() }
-        return stream
-    }
-
-    private func apply(
-        _ data: Data,
-        to key: Key,
-        _ continuation: AsyncStream<CandleSet>.Continuation
-    ) {
         // Without history there is nothing to add to; the REST load comes first.
         guard let entry = entries[key] else {
-            return
+            return nil
         }
         do throws(RESTError) {
             let candle = try CandleDecoder.liveCandle(
                 from: data,
-                symbol: key.symbol,
-                interval: key.interval
+                symbol: symbol,
+                interval: interval
             )
             let kept = keep(CandleMerge.merged(entry.candles, with: [candle]))
             entries[key] = Entry(candles: kept, receivedAt: entry.receivedAt)
-            continuation.yield(CandleSet(candles: kept, interval: key.interval))
+            return CandleSet(candles: kept, interval: interval)
         } catch {
             logger.debug("live candle dropped")
+            return nil
         }
-    }
-
-    private func keep(_ candles: [Candle]) -> [Candle] {
-        Array(candles.suffix(Self.maximumCount))
     }
 
     private func run(
@@ -99,6 +72,10 @@ public actor CandleLoader {
         } catch {
             continuation.yield(.failed(error))
         }
+    }
+
+    private func keep(_ candles: [Candle]) -> [Candle] {
+        Array(candles.suffix(Self.maximumCount))
     }
 
     private struct Key: Hashable {

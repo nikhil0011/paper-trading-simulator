@@ -23,7 +23,7 @@ struct PriceValidator: Sendable {
     private func accept(_ data: Data) throws(PriceRejection) -> Decimal {
         guard
             let message = try? JSONDecoder().decode(TradeMessage.self, from: data),
-            message.event == TradeMessage.tradeEvent
+            message.event == StreamKind.trade.rawValue
         else {
             throw .structure
         }
@@ -46,8 +46,6 @@ struct PriceValidator: Sendable {
     }
 
     private struct TradeMessage: Decodable {
-        static let tradeEvent = "trade"
-
         let event: String
         let symbol: String
         let price: String

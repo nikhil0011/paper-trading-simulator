@@ -2,19 +2,23 @@ import Foundation
 import Model
 
 actor PriceTracker {
-    nonisolated let states: AsyncStream<State>
+    nonisolated let states: AsyncStream<PriceState>
     private(set) var latest: PriceSnapshot?
     private(set) var droppedCount = 0
     private var validator = PriceValidator()
-    private var published = State.noPrice
+    private var published = PriceState.noPrice
     private var watcher: Task<Void, Never>?
-    private let output: AsyncStream<State>.Continuation
+    private var isDisconnected = false
+    private let output: AsyncStream<PriceState>.Continuation
     private let time: any TimeProvider
     private let rule: StalePriceRule
     private let pause: @Sendable (Duration) async throws -> Void
 
     var isStale: Bool {
-        guard let latest else {
+        guard
+            let latest,
+            !isDisconnected
+        else {
             return true
         }
         return rule.isStale(latest)
@@ -31,27 +35,35 @@ actor PriceTracker {
         rule = StalePriceRule(time: time)
         // Each state is complete, so a slow listener only needs the newest.
         (states, output) = AsyncStream.makeStream(
-            of: State.self,
+            of: PriceState.self,
             bufferingPolicy: .bufferingNewest(1)
         )
         output.yield(published)
     }
 
-    func receive(_ message: PriceFeed.ReceivedMessage) {
+    /// The next price gets no jump check: the market may have moved far while we were away.
+    func connectionLost() {
+        validator = PriceValidator()
+        isDisconnected = true
+        if let latest {
+            publish(.stale(latest))
+        }
+    }
+
+    func freshPrice() -> PriceSnapshot? {
+        isStale ? nil : latest
+    }
+
+    func receive(_ message: SocketFeed.ReceivedMessage) {
         do {
             let tick = try validator.validate(message.data, receivedAt: message.receivedAt)
             let snapshot = PriceSnapshot(price: tick.price, receivedAt: tick.receivedAt)
             latest = snapshot
+            isDisconnected = false
             publish(rule.isStale(snapshot) ? .stale(snapshot) : .fresh(snapshot))
             startWatching()
         } catch {
             droppedCount += 1
-        }
-    }
-
-    func follow(_ messages: AsyncStream<PriceFeed.ReceivedMessage>) async {
-        for await message in messages {
-            receive(message)
         }
     }
 
@@ -82,17 +94,11 @@ actor PriceTracker {
         }
     }
 
-    private func publish(_ new: State) {
+    private func publish(_ new: PriceState) {
         guard published != new else {
             return
         }
         published = new
         output.yield(new)
-    }
-
-    enum State: Equatable, Sendable {
-        case noPrice
-        case fresh(PriceSnapshot)
-        case stale(PriceSnapshot)
     }
 }

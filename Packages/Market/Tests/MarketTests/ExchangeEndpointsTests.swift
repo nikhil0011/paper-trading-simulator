@@ -34,6 +34,12 @@ struct ExchangeEndpointsTests {
         #expect(url.absoluteString == "wss://data-stream.binance.vision/ws/btcusdt@kline_1m")
     }
 
+    @Test func theTradeStreamAddressNamesThePair() {
+        let url = ExchangeEndpoints.binance.tradeStream(for: .btcUSD)
+
+        #expect(url.absoluteString == "wss://data-stream.binance.vision/ws/btcusdt@trade")
+    }
+
     @Test(arguments: [(-5, 1), (0, 1), (1, 1), (999, 999), (1_000, 1_000), (5_000, 1_000)])
     func theCountStaysWithinWhatTheExchangeAccepts(asked: Int, sent: Int) {
         let url = ExchangeEndpoints.binance.candles(

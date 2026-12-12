@@ -68,8 +68,7 @@
         var lastError = ""
         var isRunning = false
         let address = URL(string: "wss://data-stream.binance.vision/ws/btcusdt@trade")!
-        private var feed: PriceFeed?
-        private var readers: [Task<Void, Never>] = []
+        private var reader: Task<Void, Never>?
 
         enum Action {
             case start
@@ -83,7 +82,7 @@
             case .start:
                 start()
             case .stop:
-                await stop()
+                stop()
             }
         }
 
@@ -102,36 +101,31 @@
                     self?.lastError = text
                 }
             }
-            let feed = PriceFeed {
+            let feed = SocketFeed {
                 RecordingSocket(base: URLSessionPriceSocket(url: address), report: report)
             }
-            self.feed = feed
-            readers = [
-                Task {
-                    for await state in feed.states {
-                        connection = state.debugText
-                    }
-                },
-                Task {
-                    for await message in feed.messages {
-                        messageCount += 1
-                        lastMessage = String(
-                            String(decoding: message.data, as: UTF8.self).prefix(120)
-                        )
-                        shape = TradeShape.check(message.data)
-                    }
-                },
-            ]
-            Task {
-                await feed.start()
+            let events = feed.events()
+            reader = Task {
+                for await event in events {
+                    show(event)
+                }
             }
         }
 
-        private func stop() async {
-            readers.forEach { $0.cancel() }
-            readers = []
-            await feed?.stop()
-            feed = nil
+        private func show(_ event: SocketFeed.Event) {
+            switch event {
+            case .state(let state):
+                connection = state.debugText
+            case .message(let message):
+                messageCount += 1
+                lastMessage = String(String(decoding: message.data, as: UTF8.self).prefix(120))
+                shape = TradeShape.check(message.data)
+            }
+        }
+
+        private func stop() {
+            reader?.cancel()
+            reader = nil
             isRunning = false
             connection = "Stopped"
         }

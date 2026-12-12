@@ -8,8 +8,8 @@ private func trade(price: String = "50000") -> Data {
     Data("{\"e\":\"trade\",\"s\":\"BTCUSDT\",\"p\":\"\(price)\"}".utf8)
 }
 
-private func message(_ data: Data, at time: SteppingTime) -> PriceFeed.ReceivedMessage {
-    PriceFeed.ReceivedMessage(data: data, receivedAt: time.now)
+private func message(_ data: Data, at time: SteppingTime) -> SocketFeed.ReceivedMessage {
+    SocketFeed.ReceivedMessage(data: data, receivedAt: time.now)
 }
 
 private func snapshot(_ price: Decimal, at time: SteppingTime) -> PriceSnapshot {
@@ -183,15 +183,28 @@ struct PriceTrackerTests {
         #expect(await waits.next() == .milliseconds(5001))
     }
 
-    @Test func messagesFromAStreamAreTracked() async {
+    @Test(.timeLimit(.minutes(1)))
+    func aLostConnectionMakesTheLastPriceStaleAtOnce() async {
         let tracker = makeTracker(time, alarm)
-        let (messages, output) = AsyncStream.makeStream(of: PriceFeed.ReceivedMessage.self)
-        output.yield(message(trade(), at: time))
-        output.yield(message(trade(price: "50100"), at: time))
-        output.finish()
+        var states = tracker.states.makeAsyncIterator()
+        _ = await states.next()
+        await tracker.receive(message(trade(), at: time))
+        _ = await states.next()
 
-        await tracker.follow(messages)
+        await tracker.connectionLost()
 
-        #expect(await tracker.latest?.price == 50100)
+        #expect(await states.next() == .stale(snapshot(50000, at: time)))
+        #expect(await tracker.isStale)
+        #expect(await tracker.freshPrice() == nil)
+    }
+
+    @Test func aBigMoveWhileDisconnectedIsAccepted() async {
+        let tracker = makeTracker(time, alarm)
+        await tracker.receive(message(trade(), at: time))
+        await tracker.connectionLost()
+
+        await tracker.receive(message(trade(price: "60000"), at: time))
+
+        #expect(await tracker.freshPrice()?.price == 60000)
     }
 }

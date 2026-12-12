@@ -22,17 +22,24 @@ struct ExchangeEndpoints: Sendable {
             ])
     }
 
+    func tradeStream(for symbol: Symbol) -> URL {
+        stream("\(symbol.exchangeCode.lowercased())@\(StreamKind.trade.rawValue)")
+    }
+
     func candleStream(for symbol: Symbol, interval: CandleInterval) -> URL {
         let pair = symbol.exchangeCode.lowercased()
-        let name = "\(pair)@\(StreamKind.candle.rawValue)_\(interval.exchangeCode)"
-        return
-            streamBase
+        return stream("\(pair)@\(StreamKind.candle.rawValue)_\(interval.exchangeCode)")
+    }
+
+    private func stream(_ name: String) -> URL {
+        streamBase
             .appending(path: Path.stream.rawValue)
             .appending(path: name)
     }
 }
 
 enum StreamKind: String {
+    case trade
     case candle = "kline"
 }
 

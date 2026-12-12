@@ -30,15 +30,11 @@ private func loader(time: SteppingTime = SteppingTime()) -> CandleLoader {
 }
 
 private func live(_ loader: CandleLoader, _ replies: [Data]) async -> [CandleSet] {
-    let (messages, output) = AsyncStream.makeStream(of: PriceFeed.ReceivedMessage.self)
-    for data in replies {
-        output.yield(PriceFeed.ReceivedMessage(data: data, receivedAt: .now))
-    }
-    output.finish()
     var all: [CandleSet] = []
-    let stream = await loader.liveUpdates(for: .btcUSD, interval: .oneMinute, from: messages)
-    for await set in stream {
-        all.append(set)
+    for data in replies {
+        if let set = await loader.add(data, for: .btcUSD, interval: .oneMinute) {
+            all.append(set)
+        }
     }
     return all
 }
@@ -55,7 +51,7 @@ struct LiveCandleTests {
         #expect(all.last?.candles.last?.isForming == true)
     }
 
-    @Test func aClosedCandleSurvivesASlowReader() async {
+    @Test func theCandleAfterAClosedOneKeepsIt() async {
         let loader = loader()
         _ = await updates(loader, .remoteOnly)
 
