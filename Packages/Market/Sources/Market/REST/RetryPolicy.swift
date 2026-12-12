@@ -1,9 +1,7 @@
 enum RetryPolicy: Equatable, Sendable {
     case never
     case afterRateLimit(count: Int, fallbackDelay: Duration, longestWait: Duration)
-}
 
-extension RetryPolicy {
     static let standard = RetryPolicy.afterRateLimit(
         count: 1,
         fallbackDelay: .seconds(1),

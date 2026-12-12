@@ -10,18 +10,10 @@ public struct URLSessionPriceSocket: PriceSocket {
     // A ping answered by the server is the only sign the handshake worked.
     public func connect() async throws(PriceSocketError) {
         task.resume()
-        do {
-            try await withCheckedThrowingContinuation {
-                (reply: CheckedContinuation<Void, any Error>) in
-                task.sendPing { error in
-                    if let error {
-                        reply.resume(throwing: error)
-                    } else {
-                        reply.resume()
-                    }
-                }
-            }
-        } catch {
+        let answered = await Self.isAnswered { reply in
+            task.sendPing(pongReceiveHandler: reply)
+        }
+        guard answered else {
             throw .connectionFailed
         }
     }
@@ -52,5 +44,18 @@ public struct URLSessionPriceSocket: PriceSocket {
 
     public func close() {
         task.cancel(with: .goingAway, reason: nil)
+    }
+
+    // Not a continuation: iOS can call the reply twice, and resuming twice crashes.
+    static func isAnswered(
+        _ ping: (@escaping @Sendable ((any Error)?) -> Void) -> Void
+    ) async -> Bool {
+        let (replies, output) = AsyncStream.makeStream(of: Bool.self)
+        ping { error in
+            output.yield(error == nil)
+            output.finish()
+        }
+        var iterator = replies.makeAsyncIterator()
+        return await iterator.next() == true
     }
 }
