@@ -14,7 +14,7 @@ extension Container {
         .singleton
     }
 
-    var liveMarket: Factory<any LiveMarket> {
+    private var liveMarket: Factory<any LiveMarket> {
         self {
             let service = CandleService(client: RESTClient())
             return MarketSession(loader: CandleLoader(service: service))
