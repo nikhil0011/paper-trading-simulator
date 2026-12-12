@@ -11,13 +11,30 @@ final class TradeViewModel {
     @ObservationIgnored @Injected(\.marketRepository) private var market
     private(set) var viewState = ViewState<Wallet>.loading
     private(set) var priceState = PriceState.noPrice
+    private(set) var connection = ConnectionState.connecting
     private let priceRefreshInterval: Duration
 
-    var livePrice: Decimal? {
-        guard case .fresh(let snapshot) = priceState else {
+    var shownPrice: Decimal? {
+        switch priceState {
+        case .noPrice: nil
+        case .fresh(let snapshot), .stale(let snapshot): snapshot.price
+        }
+    }
+    var isPriceOld: Bool {
+        if case .stale = priceState {
+            true
+        } else {
+            false
+        }
+    }
+    var portfolioValue: Money? {
+        guard
+            case .success(let wallet) = viewState,
+            let shownPrice
+        else {
             return nil
         }
-        return snapshot.price
+        return wallet.totalValue(at: shownPrice)
     }
 
     init(priceRefreshInterval: Duration = .milliseconds(250)) {
@@ -30,12 +47,15 @@ final class TradeViewModel {
             await loadWallet()
         case .watchPrice:
             await watchPrice()
+        case .watchConnection:
+            await watchConnection()
         }
     }
 
     enum Action {
         case load
         case watchPrice
+        case watchConnection
     }
 }
 
@@ -54,6 +74,12 @@ extension TradeViewModel {
         for await state in await market.prices() {
             priceState = state
             try? await Task.sleep(for: priceRefreshInterval)
+        }
+    }
+
+    private func watchConnection() async {
+        for await state in await market.connections() {
+            connection = state
         }
     }
 }

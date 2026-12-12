@@ -8,6 +8,8 @@ import Testing
 private actor RecordingMarket: LiveMarket {
     nonisolated let candles: AsyncStream<CandleSet>
     nonisolated let prices: AsyncStream<PriceState>
+    nonisolated let connections: AsyncStream<ConnectionState>
+    nonisolated let connectionOutput: AsyncStream<ConnectionState>.Continuation
     nonisolated let candleOutput: AsyncStream<CandleSet>.Continuation
     nonisolated let priceOutput: AsyncStream<PriceState>.Continuation
     private(set) var calls: [String] = []
@@ -15,6 +17,7 @@ private actor RecordingMarket: LiveMarket {
     init() {
         (candles, candleOutput) = AsyncStream.makeStream(of: CandleSet.self)
         (prices, priceOutput) = AsyncStream.makeStream(of: PriceState.self)
+        (connections, connectionOutput) = AsyncStream.makeStream(of: ConnectionState.self)
     }
 
     func resume() {
@@ -90,6 +93,18 @@ struct MarketRepositoryTests {
         market.candleOutput.yield(set)
 
         #expect(await candles.next() == set)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func theConnectionStateReachesTheScreen() async {
+        let market = RecordingMarket()
+        let repository = LiveMarketRepository(market: market)
+        var connections = await repository.connections().makeAsyncIterator()
+        await repository.resume()
+
+        market.connectionOutput.yield(.connected)
+
+        #expect(await connections.next() == .connected)
     }
 
     @Test func pausingAndResumingReachTheMarket() async {

@@ -114,6 +114,18 @@ struct MarketSessionTests {
     }
 
     @Test(.timeLimit(.minutes(1)))
+    func theConnectionStateFollowsThePriceSocket() async {
+        let setup = Setup()
+        var connections = setup.session.connections.makeAsyncIterator()
+        await setup.session.resume()
+        while let state = await connections.next(), state != .connected {}
+
+        await setup.prices[0].drop()
+
+        #expect(await connections.next() == .reconnecting(attempt: 1))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
     func aLiveCandleReachesTheChart() async {
         let setup = Setup()
         var candles = setup.session.candles.makeAsyncIterator()

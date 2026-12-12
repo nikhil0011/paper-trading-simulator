@@ -6,6 +6,8 @@ public protocol LiveMarket: Sendable {
     var candles: AsyncStream<CandleSet> { get }
     /// The newest price state, for one long-lived reader, like `candles`.
     var prices: AsyncStream<PriceState> { get }
+    /// The state of the price connection, for one long-lived reader, like `candles`.
+    var connections: AsyncStream<ConnectionState> { get }
     func resume() async
     func pause() async
     /// `nil` unless the price is fresh.

@@ -38,10 +38,20 @@ private actor StubTrading: TradingRepository {
 
 private struct StubMarket: MarketRepository {
     var states: [PriceState] = []
+    var connectionStates: [ConnectionState] = []
 
     func prices() async -> AsyncStream<PriceState> {
         AsyncStream { output in
             states.forEach {
+                output.yield($0)
+            }
+            output.finish()
+        }
+    }
+
+    func connections() async -> AsyncStream<ConnectionState> {
+        AsyncStream { output in
+            connectionStates.forEach {
                 output.yield($0)
             }
             output.finish()
@@ -62,11 +72,14 @@ private let snapshot = PriceSnapshot(price: 50_000, receivedAt: .now)
 @MainActor
 private func viewModel(
     wallets: [Result<Wallet, CannotOpen>] = [.success(.starting)],
-    prices: [PriceState] = []
+    prices: [PriceState] = [],
+    connections: [ConnectionState] = []
 ) -> TradeViewModel {
     let trading = StubTrading(wallets)
     Container.shared.tradingRepository.register { trading }
-    Container.shared.marketRepository.register { StubMarket(states: prices) }
+    Container.shared.marketRepository.register {
+        StubMarket(states: prices, connectionStates: connections)
+    }
     return TradeViewModel(priceRefreshInterval: .zero)
 }
 
@@ -97,14 +110,43 @@ struct TradeViewModelTests {
 
         await model.onAction(.watchPrice)
 
-        #expect(model.livePrice == 50_000)
+        #expect(model.shownPrice == 50_000)
+        #expect(!model.isPriceOld)
     }
 
-    @Test func anOldPriceIsNotShownAsLive() async {
+    @Test func anOldPriceIsShownAndMarkedAsOld() async {
         let model = viewModel(prices: [.fresh(snapshot), .stale(snapshot)])
 
         await model.onAction(.watchPrice)
 
-        #expect(model.livePrice == nil)
+        #expect(model.shownPrice == 50_000)
+        #expect(model.isPriceOld)
+    }
+
+    @Test func theConnectionStateIsShown() async {
+        let model = viewModel(connections: [.connected, .reconnecting(attempt: 1)])
+
+        await model.onAction(.watchConnection)
+
+        #expect(model.connection == .reconnecting(attempt: 1))
+    }
+
+    @Test func thePortfolioValueAddsTheBitcoinAtThePrice() async {
+        let wallet = Wallet(usd: 1_000, btc: 1)
+        let model = viewModel(wallets: [.success(wallet)], prices: [.fresh(snapshot)])
+
+        await model.onAction(.load)
+        await model.onAction(.watchPrice)
+
+        #expect(model.portfolioValue == Money(51_000, .usd))
+    }
+
+    @Test func thereIsNoPortfolioValueWithoutAPrice() async {
+        let model = viewModel(prices: [.noPrice])
+
+        await model.onAction(.load)
+        await model.onAction(.watchPrice)
+
+        #expect(model.portfolioValue == nil)
     }
 }

@@ -4,6 +4,7 @@ import Model
 protocol MarketRepository: Sendable {
     func prices() async -> AsyncStream<PriceState>
     func candles() async -> AsyncStream<CandleSet>
+    func connections() async -> AsyncStream<ConnectionState>
     func resume() async
     func pause() async
 }
@@ -11,6 +12,7 @@ protocol MarketRepository: Sendable {
 actor LiveMarketRepository: MarketRepository {
     private var priceBroadcast = Broadcast<PriceState>()
     private var candleBroadcast = Broadcast<CandleSet>()
+    private var connectionBroadcast = Broadcast<ConnectionState>()
     private var readingTasks: [Task<Void, Never>] = []
     private let market: any LiveMarket
 
@@ -24,6 +26,10 @@ actor LiveMarketRepository: MarketRepository {
 
     func candles() -> AsyncStream<CandleSet> {
         candleBroadcast.stream()
+    }
+
+    func connections() -> AsyncStream<ConnectionState> {
+        connectionBroadcast.stream()
     }
 
     func resume() async {
@@ -44,6 +50,7 @@ extension LiveMarketRepository {
         }
         let prices = market.prices
         let candles = market.candles
+        let connections = market.connections
         readingTasks = [
             Task {
                 for await price in prices {
@@ -53,6 +60,11 @@ extension LiveMarketRepository {
             Task {
                 for await set in candles {
                     candleBroadcast.send(set)
+                }
+            },
+            Task {
+                for await state in connections {
+                    connectionBroadcast.send(state)
                 }
             },
         ]

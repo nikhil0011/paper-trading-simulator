@@ -10,6 +10,7 @@ private struct FakeMarket: LiveMarket {
     var price: PriceSnapshot?
     let candles = AsyncStream<CandleSet> { $0.finish() }
     let prices = AsyncStream<PriceState> { $0.finish() }
+    let connections = AsyncStream<ConnectionState> { $0.finish() }
 
     func resume() async {}
 

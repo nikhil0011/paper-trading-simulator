@@ -4,8 +4,10 @@ import Model
 public actor MarketSession: LiveMarket {
     public nonisolated let candles: AsyncStream<CandleSet>
     public nonisolated let prices: AsyncStream<PriceState>
+    public nonisolated let connections: AsyncStream<ConnectionState>
     let candleSync: CandleSync
     private var feedListeningTasks: [Task<Void, Never>] = []
+    private let connectionOutput: AsyncStream<ConnectionState>.Continuation
     private let priceFeed: SocketFeed
     private let candleFeed: SocketFeed
     private let tracker: PriceTracker
@@ -31,6 +33,7 @@ public actor MarketSession: LiveMarket {
         let tracker = PriceTracker()
         self.tracker = tracker
         prices = tracker.states
+        (connections, connectionOutput) = AsyncStream.newestOnly()
         let candleSync = CandleSync(
             loader: loader,
             interval: interval,
@@ -78,10 +81,11 @@ extension MarketSession {
                 return
             }
             switch event {
-            case .state(.reconnecting):
-                await tracker.markDisconnected()
-            case .state:
-                break
+            case .state(let state):
+                if case .reconnecting = state {
+                    await tracker.markDisconnected()
+                }
+                connectionOutput.yield(state)
             case .message(let message):
                 await tracker.receive(message)
             }
