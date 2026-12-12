@@ -29,12 +29,6 @@ public struct Money: Equatable, Sendable {
     public func multiplied(by factor: Decimal) -> Money {
         Money(amount * factor, currency)
     }
-
-    private func requireSameCurrency(as other: Money) throws(MoneyError) {
-        guard currency == other.currency else {
-            throw .currencyMismatch(currency, other.currency)
-        }
-    }
 }
 
 // Private on purpose: only Money rounds.
@@ -44,5 +38,13 @@ extension Decimal {
         var result = Decimal()
         NSDecimalRound(&result, &value, places, mode)
         return result
+    }
+}
+
+extension Money {
+    private func requireSameCurrency(as other: Money) throws(MoneyError) {
+        guard currency == other.currency else {
+            throw .currencyMismatch(currency, other.currency)
+        }
     }
 }

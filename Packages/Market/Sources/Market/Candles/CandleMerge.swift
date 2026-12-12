@@ -19,7 +19,21 @@ enum CandleMerge {
             $1.openTime.timeIntervalSince($0.openTime) > interval.seconds
         }
     }
+}
 
+extension CandleInterval {
+    fileprivate var seconds: TimeInterval {
+        switch self {
+        case .oneMinute: 60
+        case .fiveMinutes: 5 * 60
+        case .fifteenMinutes: 15 * 60
+        case .oneHour: 60 * 60
+        case .oneDay: 24 * 60 * 60
+        }
+    }
+}
+
+extension CandleMerge {
     private static func combined(_ ours: Candle?, with rest: Candle) -> Candle {
         guard let ours else {
             return rest
@@ -42,17 +56,5 @@ enum CandleMerge {
             volume: rest.volume,
             isForming: true
         )
-    }
-}
-
-extension CandleInterval {
-    fileprivate var seconds: TimeInterval {
-        switch self {
-        case .oneMinute: 60
-        case .fiveMinutes: 5 * 60
-        case .fifteenMinutes: 15 * 60
-        case .oneHour: 60 * 60
-        case .oneDay: 24 * 60 * 60
-        }
     }
 }

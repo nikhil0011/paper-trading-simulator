@@ -150,11 +150,6 @@ private func usd(_ text: String) -> Money {
 struct AverageCostTests {
     private let start = wallet(usd: "200000")
 
-    private func twoBuys() throws -> Wallet {
-        let first = try engine.buy(usd: 60_000, from: start, at: price("60000")).wallet
-        return try engine.buy(usd: 70_000, from: first, at: price("70000")).wallet
-    }
-
     @Test func eachBuyBlendsItsPriceIntoTheAverage() throws {
         #expect(try twoBuys() == wallet(usd: "70000", btc: "2", averageCost: "65000"))
     }
@@ -211,24 +206,6 @@ struct UnrealisedProfitTests {
 struct DuplicateTradeTests {
     private let id = UUID()
     private let funded = wallet(usd: "100", btc: "1")
-
-    private func buy(
-        _ orderID: UUID,
-        from wallet: Wallet,
-        completed: Set<UUID>
-    ) throws(TradeError) -> TradeResult {
-        try engine.buy(
-            id: orderID,
-            usd: 100,
-            from: wallet,
-            at: price("60000"),
-            completed: completed
-        )
-    }
-
-    private func sell(_ orderID: UUID, completed: Set<UUID>) throws(TradeError) -> TradeResult {
-        try engine.sell(id: orderID, btc: 1, from: funded, at: price("60000"), completed: completed)
-    }
 
     @Test func theResultCarriesTheOrderID() throws {
         #expect(try buy(id, from: funded, completed: []).id == id)
@@ -326,5 +303,32 @@ struct GuardOrderTests {
 struct StartingWalletTests {
     @Test func aNewWalletHasTenThousandDollarsAndNoBitcoin() {
         #expect(Wallet.starting == wallet(usd: "10000"))
+    }
+}
+
+extension AverageCostTests {
+    private func twoBuys() throws -> Wallet {
+        let first = try engine.buy(usd: 60_000, from: start, at: price("60000")).wallet
+        return try engine.buy(usd: 70_000, from: first, at: price("70000")).wallet
+    }
+}
+
+extension DuplicateTradeTests {
+    private func buy(
+        _ orderID: UUID,
+        from wallet: Wallet,
+        completed: Set<UUID>
+    ) throws(TradeError) -> TradeResult {
+        try engine.buy(
+            id: orderID,
+            usd: 100,
+            from: wallet,
+            at: price("60000"),
+            completed: completed
+        )
+    }
+
+    private func sell(_ orderID: UUID, completed: Set<UUID>) throws(TradeError) -> TradeResult {
+        try engine.sell(id: orderID, btc: 1, from: funded, at: price("60000"), completed: completed)
     }
 }

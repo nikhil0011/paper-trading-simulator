@@ -71,7 +71,9 @@ public actor MarketSession: LiveMarket {
     public func priceForTrade() async -> PriceSnapshot? {
         await tracker.freshPrice()
     }
+}
 
+extension MarketSession {
     private func listenForPrices(_ events: AsyncStream<SocketFeed.Event>) async {
         for await event in events {
             guard !Task.isCancelled else {

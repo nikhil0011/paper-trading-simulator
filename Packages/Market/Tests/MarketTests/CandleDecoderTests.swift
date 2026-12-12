@@ -86,10 +86,6 @@ struct CandleDecoderTests {
 }
 
 struct CandleServiceTests {
-    private func service(_ transport: FakeTransport) -> CandleService {
-        CandleService(client: RESTClient(transport: transport) { _ in })
-    }
-
     @Test(arguments: [
         (CandleInterval.oneMinute, "1m"),
         (.fiveMinutes, "5m"),
@@ -144,5 +140,11 @@ struct CandleServiceTests {
         await #expect(throws: RESTError.server(status: 500)) {
             try await service(transport).candles(for: .btcUSD, interval: .standard)
         }
+    }
+}
+
+extension CandleServiceTests {
+    private func service(_ transport: FakeTransport) -> CandleService {
+        CandleService(client: RESTClient(transport: transport) { _ in })
     }
 }

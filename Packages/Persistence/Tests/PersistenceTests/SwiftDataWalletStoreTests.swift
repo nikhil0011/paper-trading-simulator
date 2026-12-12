@@ -75,10 +75,6 @@ private func fill(
 struct SwiftDataWalletStoreTests {
     private let url = temporaryStoreURL()
 
-    private func open() throws -> SwiftDataWalletStore {
-        try SwiftDataWalletStore(url: url)
-    }
-
     // These words are in users' databases.
     @Test func theSavedWordsDoNotChange() {
         let reasons = TradeError.allCases.map(\.rawValue)
@@ -197,5 +193,11 @@ struct SwiftDataWalletStoreTests {
 
         #expect(try await open().wallet() == wallet)
         #expect(try await open().trades() == [saved])
+    }
+}
+
+extension SwiftDataWalletStoreTests {
+    private func open() throws -> SwiftDataWalletStore {
+        try SwiftDataWalletStore(url: url)
     }
 }

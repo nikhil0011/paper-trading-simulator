@@ -42,7 +42,9 @@ public actor RESTClient {
         }
         return try await newLoad.value.get()
     }
+}
 
+extension RESTClient {
     private func loadWithRetries(_ url: URL) async -> Result<Data, RESTError> {
         var retries = 0
         while true {

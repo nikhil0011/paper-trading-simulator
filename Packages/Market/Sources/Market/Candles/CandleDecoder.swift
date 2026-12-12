@@ -43,37 +43,6 @@ enum CandleDecoder {
         return try candle(from: row, isForming: !kline.isClosed)
     }
 
-    private static func candle(from row: Row, isForming: Bool) throws(RESTError) -> Candle {
-        let open = try amount(row.open)
-        let high = try amount(row.high)
-        let low = try amount(row.low)
-        let close = try amount(row.close)
-        let volume = try amount(row.volume)
-        guard
-            low > 0,
-            low <= min(open, close),
-            high >= max(open, close)
-        else {
-            throw .decoding
-        }
-        return Candle(
-            openTime: Date(timeIntervalSince1970: TimeInterval(row.openTime) / 1000),
-            open: open,
-            high: high,
-            low: low,
-            close: close,
-            volume: volume,
-            isForming: isForming
-        )
-    }
-
-    private static func amount(_ text: String) throws(RESTError) -> Decimal {
-        guard let value = ExchangeNumber.decimal(from: text) else {
-            throw .decoding
-        }
-        return value
-    }
-
     /// The exchange sends a list without names; only the first six fields are used.
     private struct Row: Decodable {
         let openTime: Int64
@@ -142,5 +111,38 @@ enum CandleDecoder {
                 case isClosed = "x"
             }
         }
+    }
+}
+
+extension CandleDecoder {
+    private static func candle(from row: Row, isForming: Bool) throws(RESTError) -> Candle {
+        let open = try amount(row.open)
+        let high = try amount(row.high)
+        let low = try amount(row.low)
+        let close = try amount(row.close)
+        let volume = try amount(row.volume)
+        guard
+            low > 0,
+            low <= min(open, close),
+            high >= max(open, close)
+        else {
+            throw .decoding
+        }
+        return Candle(
+            openTime: Date(timeIntervalSince1970: TimeInterval(row.openTime) / 1000),
+            open: open,
+            high: high,
+            low: low,
+            close: close,
+            volume: volume,
+            isForming: isForming
+        )
+    }
+
+    private static func amount(_ text: String) throws(RESTError) -> Decimal {
+        guard let value = ExchangeNumber.decimal(from: text) else {
+            throw .decoding
+        }
+        return value
     }
 }

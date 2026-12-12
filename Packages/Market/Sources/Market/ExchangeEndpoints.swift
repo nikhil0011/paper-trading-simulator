@@ -30,12 +30,6 @@ struct ExchangeEndpoints: Sendable {
         let pair = symbol.exchangeCode.lowercased()
         return stream("\(pair)@\(StreamKind.candle.rawValue)_\(interval.exchangeCode)")
     }
-
-    private func stream(_ name: String) -> URL {
-        streamBase
-            .appending(path: Path.stream.rawValue)
-            .appending(path: name)
-    }
 }
 
 enum StreamKind: String {
@@ -57,5 +51,13 @@ private enum QueryName: String {
 extension URLQueryItem {
     fileprivate init(_ name: QueryName, _ value: String) {
         self.init(name: name.rawValue, value: value)
+    }
+}
+
+extension ExchangeEndpoints {
+    private func stream(_ name: String) -> URL {
+        streamBase
+            .appending(path: Path.stream.rawValue)
+            .appending(path: name)
     }
 }

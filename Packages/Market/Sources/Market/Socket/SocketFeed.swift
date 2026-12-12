@@ -52,6 +52,23 @@ public actor SocketFeed {
         return stream
     }
 
+    public enum Event: Sendable {
+        case state(ConnectionState)
+        case message(ReceivedMessage)
+    }
+
+    public struct ReceivedMessage: Sendable {
+        public let data: Data
+        public let receivedAt: ContinuousClock.Instant
+    }
+
+    private enum Outcome {
+        case stable
+        case failed
+    }
+}
+
+extension SocketFeed {
     private func run(_ output: AsyncStream<Event>.Continuation) async {
         defer {
             output.finish()
@@ -116,20 +133,5 @@ public actor SocketFeed {
             return .failed
         }
         return .stable
-    }
-
-    public enum Event: Sendable {
-        case state(ConnectionState)
-        case message(ReceivedMessage)
-    }
-
-    public struct ReceivedMessage: Sendable {
-        public let data: Data
-        public let receivedAt: ContinuousClock.Instant
-    }
-
-    private enum Outcome {
-        case stable
-        case failed
     }
 }

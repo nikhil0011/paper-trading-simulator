@@ -97,7 +97,9 @@ public struct TradeEngine: Sendable {
     public func unrealisedProfit(of wallet: Wallet, at price: Decimal) -> Money {
         Money((price - wallet.averageCost) * wallet.btcBalance.amount, .usd)
     }
+}
 
+extension TradeEngine {
     private func tradablePrice(_ snapshot: PriceSnapshot?) throws(TradeError) -> Decimal {
         guard
             let snapshot,

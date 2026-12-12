@@ -46,7 +46,9 @@ actor CandleSync {
             output.yield(set)
         }
     }
+}
 
+extension CandleSync {
     private func retryUntilLoadedOrReplaced(_ loadNumber: Int) async {
         var failures = 0
         while loadNumber == latestLoadNumber {

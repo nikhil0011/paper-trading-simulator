@@ -75,7 +75,9 @@ public actor SwiftDataWalletStore: WalletStore {
         context.insert(WalletModel(.starting))
         try save(context)
     }
+}
 
+extension SwiftDataWalletStore {
     private func newContext() -> ModelContext {
         let context = ModelContext(container)
         context.autosaveEnabled = false

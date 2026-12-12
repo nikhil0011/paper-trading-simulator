@@ -85,7 +85,9 @@
                 stop()
             }
         }
+    }
 
+    extension PriceFeedDebugViewModel {
         private func start() {
             guard !isRunning else {
                 return

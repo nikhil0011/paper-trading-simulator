@@ -51,6 +51,18 @@ public actor CandleLoader {
         }
     }
 
+    private struct Key: Hashable {
+        let symbol: Symbol
+        let interval: CandleInterval
+    }
+
+    private struct Entry {
+        let candles: [Candle]
+        let receivedAt: ContinuousClock.Instant
+    }
+}
+
+extension CandleLoader {
     private func run(
         _ key: Key,
         _ policy: FetchPolicy,
@@ -76,15 +88,5 @@ public actor CandleLoader {
 
     private func keep(_ candles: [Candle]) -> [Candle] {
         Array(candles.suffix(Self.maximumCount))
-    }
-
-    private struct Key: Hashable {
-        let symbol: Symbol
-        let interval: CandleInterval
-    }
-
-    private struct Entry {
-        let candles: [Candle]
-        let receivedAt: ContinuousClock.Instant
     }
 }
