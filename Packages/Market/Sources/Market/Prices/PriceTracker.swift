@@ -2,13 +2,13 @@ import Foundation
 import Model
 
 actor PriceTracker {
-    nonisolated let freshness: AsyncStream<Freshness>
+    nonisolated let states: AsyncStream<State>
     private(set) var latest: PriceSnapshot?
     private(set) var droppedCount = 0
     private var validator = PriceValidator()
-    private var published = Freshness.stale
+    private var published = State.noPrice
     private var watcher: Task<Void, Never>?
-    private let output: AsyncStream<Freshness>.Continuation
+    private let output: AsyncStream<State>.Continuation
     private let time: any TimeProvider
     private let rule: StalePriceRule
     private let pause: @Sendable (Duration) async throws -> Void
@@ -29,14 +29,20 @@ actor PriceTracker {
         self.time = time
         self.pause = pause
         rule = StalePriceRule(time: time)
-        (freshness, output) = AsyncStream.makeStream(of: Freshness.self)
+        // Each state is complete, so a slow listener only needs the newest.
+        (states, output) = AsyncStream.makeStream(
+            of: State.self,
+            bufferingPolicy: .bufferingNewest(1)
+        )
+        output.yield(published)
     }
 
     func receive(_ message: PriceFeed.ReceivedMessage) {
         do {
             let tick = try validator.validate(message.data, receivedAt: message.receivedAt)
-            latest = PriceSnapshot(price: tick.price, receivedAt: tick.receivedAt)
-            publish(isStale ? .stale : .fresh)
+            let snapshot = PriceSnapshot(price: tick.price, receivedAt: tick.receivedAt)
+            latest = snapshot
+            publish(rule.isStale(snapshot) ? .stale(snapshot) : .fresh(snapshot))
             startWatching()
         } catch {
             droppedCount += 1
@@ -71,10 +77,12 @@ actor PriceTracker {
                 return
             }
         }
-        publish(.stale)
+        if let latest {
+            publish(.stale(latest))
+        }
     }
 
-    private func publish(_ new: Freshness) {
+    private func publish(_ new: State) {
         guard published != new else {
             return
         }
@@ -82,8 +90,9 @@ actor PriceTracker {
         output.yield(new)
     }
 
-    enum Freshness: Equatable, Sendable {
-        case fresh
-        case stale
+    enum State: Equatable, Sendable {
+        case noPrice
+        case fresh(PriceSnapshot)
+        case stale(PriceSnapshot)
     }
 }

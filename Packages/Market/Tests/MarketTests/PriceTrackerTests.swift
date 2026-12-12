@@ -12,6 +12,10 @@ private func message(_ data: Data, at time: SteppingTime) -> PriceFeed.ReceivedM
     PriceFeed.ReceivedMessage(data: data, receivedAt: time.now)
 }
 
+private func snapshot(_ price: Decimal, at time: SteppingTime) -> PriceSnapshot {
+    PriceSnapshot(price: price, receivedAt: time.now)
+}
+
 /// Holds each pause until the test rings, so no test waits for real time.
 private actor Alarm {
     nonisolated let waits: AsyncStream<Duration>
@@ -46,11 +50,39 @@ struct PriceTrackerTests {
     private let time = SteppingTime()
     private let alarm = Alarm()
 
-    @Test func thereIsNoFreshPriceBeforeTheFirstMessage() async {
+    @Test(.timeLimit(.minutes(1)))
+    func aNewListenerIsToldThereIsNoPriceYet() async {
         let tracker = makeTracker(time, alarm)
+        var states = tracker.states.makeAsyncIterator()
 
+        #expect(await states.next() == .noPrice)
         #expect(await tracker.latest == nil)
         #expect(await tracker.isStale)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func everyNewPriceIsPublishedWhileTheFeedStaysFresh() async {
+        let tracker = makeTracker(time, alarm)
+        var states = tracker.states.makeAsyncIterator()
+        _ = await states.next()
+
+        await tracker.receive(message(trade(), at: time))
+        #expect(await states.next() == .fresh(snapshot(50000, at: time)))
+        time.advance(by: .seconds(1))
+        await tracker.receive(message(trade(price: "50100"), at: time))
+
+        #expect(await states.next() == .fresh(snapshot(50100, at: time)))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func aSlowListenerGetsOnlyTheNewestState() async {
+        let tracker = makeTracker(time, alarm)
+
+        await tracker.receive(message(trade(), at: time))
+        await tracker.receive(message(trade(price: "50100"), at: time))
+        var states = tracker.states.makeAsyncIterator()
+
+        #expect(await states.next() == .fresh(snapshot(50100, at: time)))
     }
 
     @Test func anAcceptedPriceIsKeptWithTheTimeTheDeviceReceivedIt() async {
@@ -64,20 +96,6 @@ struct PriceTrackerTests {
 
         #expect(await tracker.latest == PriceSnapshot(price: 50000, receivedAt: arrival))
         #expect(await !tracker.isStale)
-    }
-
-    @Test(.timeLimit(.minutes(1)))
-    func aPriceAlreadyTooOldWhenHandledIsReportedStale() async {
-        let tracker = makeTracker(time, alarm)
-        var freshness = tracker.freshness.makeAsyncIterator()
-        await tracker.receive(message(trade(), at: time))
-        #expect(await freshness.next() == .fresh)
-        let delayed = message(trade(), at: time)
-        time.advance(by: .seconds(6))
-
-        await tracker.receive(delayed)
-
-        #expect(await freshness.next() == .stale)
     }
 
     @Test func aRejectedMessageIsCountedAndTheLastPriceStays() async {
@@ -101,19 +119,34 @@ struct PriceTrackerTests {
         #expect(await tracker.isStale)
     }
 
-    @Test func aSilentFeedIsReportedStaleOnceThePriceIsTooOld() async {
+    @Test(.timeLimit(.minutes(1)))
+    func aPriceAlreadyTooOldWhenHandledIsReportedStale() async {
         let tracker = makeTracker(time, alarm)
-        var freshness = tracker.freshness.makeAsyncIterator()
+        var states = tracker.states.makeAsyncIterator()
+        let delayed = message(trade(), at: time)
+        let arrival = snapshot(50000, at: time)
+        time.advance(by: .seconds(6))
+
+        await tracker.receive(delayed)
+
+        #expect(await states.next() == .stale(arrival))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func aSilentFeedIsReportedStaleWithItsLastPrice() async {
+        let tracker = makeTracker(time, alarm)
+        var states = tracker.states.makeAsyncIterator()
         var waits = alarm.waits.makeAsyncIterator()
+        _ = await states.next()
+        let last = snapshot(50000, at: time)
 
         await tracker.receive(message(trade(), at: time))
-        #expect(await freshness.next() == .fresh)
+        #expect(await states.next() == .fresh(last))
         #expect(await waits.next() == .milliseconds(5001))
-
         time.advance(by: .milliseconds(5001))
         await alarm.ring()
 
-        #expect(await freshness.next() == .stale)
+        #expect(await states.next() == .stale(last))
     }
 
     @Test func aNewerPriceExtendsTheWait() async {
@@ -131,20 +164,22 @@ struct PriceTrackerTests {
         #expect(await !tracker.isStale)
     }
 
-    @Test func aNewPriceAfterSilenceIsReportedFreshAgain() async {
+    @Test(.timeLimit(.minutes(1)))
+    func aNewPriceAfterSilenceIsReportedFreshAgain() async {
         let tracker = makeTracker(time, alarm)
-        var freshness = tracker.freshness.makeAsyncIterator()
+        var states = tracker.states.makeAsyncIterator()
         var waits = alarm.waits.makeAsyncIterator()
+        _ = await states.next()
         await tracker.receive(message(trade(), at: time))
-        _ = await freshness.next()
+        _ = await states.next()
         _ = await waits.next()
         time.advance(by: .seconds(6))
         await alarm.ring()
-        _ = await freshness.next()
+        _ = await states.next()
 
         await tracker.receive(message(trade(), at: time))
 
-        #expect(await freshness.next() == .fresh)
+        #expect(await states.next() == .fresh(snapshot(50000, at: time)))
         #expect(await waits.next() == .milliseconds(5001))
     }
 
