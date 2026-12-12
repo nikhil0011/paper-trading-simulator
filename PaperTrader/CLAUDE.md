@@ -5,9 +5,10 @@ SwiftUI views, view models, navigation, and the Data folder (repositories that c
 ## Rules
 - One folder per feature, with `FeatureView.swift` and `FeatureViewModel.swift` together.
 - A view owns its view model with `@State` and an explicit init. No logic in `body`.
-- View models are `final class`, `@MainActor` on the whole class, and `@Observable`. Injected dependencies are marked `@ObservationIgnored`. Functions go in extensions, enums at the bottom of the type.
+- View models are `final class`, `@MainActor` on the whole class, and `@Observable`. Injected dependencies are marked `@ObservationIgnored`. Internal methods stay in the body, private ones go in an extension, enums at the bottom of the type.
 - Property order: injected dependencies, observed state (`var`), `let`, private state.
 - A screen's data state is one `ViewState` enum (loading, success, empty, error). No loose `isLoading` booleans.
+- A screen with a `ViewState` draws it with `ScreenContainer`, which also gives it pull to refresh.
 - Every user event is an `Action` enum handled by one `onAction(_:) async`. Tests call actions.
 - Sheets and alerts are optional enum properties on the view model.
 - Intervals, order sides and error reasons are enums, and user-facing text lives on the enum.

@@ -70,13 +70,6 @@
         let address = URL(string: "wss://data-stream.binance.vision/ws/btcusdt@trade")!
         private var reader: Task<Void, Never>?
 
-        enum Action {
-            case start
-            case stop
-        }
-    }
-
-    extension PriceFeedDebugViewModel {
         func onAction(_ action: Action) async {
             switch action {
             case .start:
@@ -84,6 +77,11 @@
             case .stop:
                 stop()
             }
+        }
+
+        enum Action {
+            case start
+            case stop
         }
     }
 
