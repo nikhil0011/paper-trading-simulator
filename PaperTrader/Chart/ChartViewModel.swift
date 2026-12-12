@@ -1,4 +1,5 @@
 import Factory
+import Foundation
 import Model
 import Observation
 
@@ -7,8 +8,21 @@ import Observation
 final class ChartViewModel {
     @ObservationIgnored @Injected(\.marketRepository) private var market
     var window = ChartWindow(interval: .standard)
+    var selectedTime: Date?
     private(set) var candles: [Candle] = []
     private var countBeforeZoom: Int?
+
+    // The candle nearest the finger, or none where the history has a hole.
+    var selectedCandle: Candle? {
+        guard let selectedTime else {
+            return nil
+        }
+        let distance = { (candle: Candle) in
+            abs(candle.openTime.timeIntervalSince(selectedTime))
+        }
+        let nearest = candles.min { distance($0) < distance($1) }
+        return nearest.flatMap { distance($0) <= window.interval.seconds ? $0 : nil }
+    }
 
     func onAction(_ action: Action) async {
         switch action {

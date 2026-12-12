@@ -1,7 +1,7 @@
 import Foundation
 import Model
 
-/// The part of the history the chart shows.
+// The part of the history the chart shows.
 struct ChartWindow: Equatable {
     static let countLimits = 20...150
 
@@ -24,7 +24,7 @@ struct ChartWindow: Equatable {
         self.interval = interval
     }
 
-    /// A chart that shows the newest candle keeps showing it; a scrolled one stays put.
+    // A chart that shows the newest candle keeps showing it; a scrolled one stays put.
     mutating func update(newest date: Date) {
         let follows = newest == nil || isAtLatest
         newest = date

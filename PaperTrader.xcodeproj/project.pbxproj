@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		00996AC2A463CCA4A3DA5BC8 /* CandleValues.swift in Sources */ = {isa = PBXBuildFile; fileRef = B49DD3FDF8C2C4E68353D511 /* CandleValues.swift */; };
 		05E44E04B125E1E172C5BF31 /* TradeError+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3250D450A9766F0A7992572B /* TradeError+Text.swift */; };
 		0C3B6BBAE1237B42AA244CBB /* CommonText.swift in Sources */ = {isa = PBXBuildFile; fileRef = F14CBECEA7798654DA183642 /* CommonText.swift */; };
 		10CC9E0DA23515926765A3F3 /* Spacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4F3E149511C936A306D29F3 /* Spacing.swift */; };
@@ -128,6 +129,7 @@
 		A55B4F88B53BFDDB49CCECBE /* TradeSide+Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TradeSide+Text.swift"; sourceTree = "<group>"; };
 		ACDCBA78BB5137749E80B095 /* PaperTraderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaperTraderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B0861640034B97C0A9A7FB84 /* TradeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeViewModel.swift; sourceTree = "<group>"; };
+		B49DD3FDF8C2C4E68353D511 /* CandleValues.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CandleValues.swift; sourceTree = "<group>"; };
 		B670D1944B0A18EDD5890021 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
 		BDECA086C34AC072779872BC /* ChartViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartViewModelTests.swift; sourceTree = "<group>"; };
 		BEF0DE63BF338F18F972214D /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
@@ -204,6 +206,7 @@
 			children = (
 				D312E759FC2701CD081DEBEB /* Candle+Preview.swift */,
 				0DC1B07F935E6BA12324FA9C /* CandleChart.swift */,
+				B49DD3FDF8C2C4E68353D511 /* CandleValues.swift */,
 				8B122358D55A808055FEDC39 /* ChartText.swift */,
 				A14B1ADE92549B184BC6ACA6 /* ChartView.swift */,
 				DD764C40BF37A70A70D00EBE /* ChartViewModel.swift */,
@@ -513,6 +516,7 @@
 				6A68BACBAA3FAB4AC86E121F /* Broadcast.swift in Sources */,
 				919379EE12E35B64B042FEAA /* Candle+Preview.swift in Sources */,
 				96A30C4A9763C823EC7B437E /* CandleChart.swift in Sources */,
+				00996AC2A463CCA4A3DA5BC8 /* CandleValues.swift in Sources */,
 				C100C19C52E809C1D0364479 /* ChartText.swift in Sources */,
 				BDE63947BCF64CC271A3FA3F /* ChartView.swift in Sources */,
 				F035A11DB26821BED0F5705E /* ChartViewModel.swift in Sources */,

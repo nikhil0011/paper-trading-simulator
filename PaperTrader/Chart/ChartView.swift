@@ -6,7 +6,6 @@ struct ChartView: View {
 
     var body: some View {
         content
-            .frame(height: ChartSize.height)
             .card()
             .task {
                 await model.onAction(.watchCandles)
@@ -23,23 +22,35 @@ extension ChartView {
         if model.candles.isEmpty {
             ProgressView()
                 .frame(maxWidth: .infinity)
+                .frame(height: ChartSize.height)
                 .accessibilityLabel(Text(CommonText.loading))
         } else {
-            chart
+            VStack(spacing: Spacing.l) {
+                if let candle = model.selectedCandle ?? model.candles.last {
+                    CandleValues(candle: candle)
+                }
+                chart
+                    .frame(height: ChartSize.height)
+            }
         }
     }
 
     private var chart: some View {
-        CandleChart(candles: model.candles, window: $model.window)
-            .simultaneousGesture(pinch)
-            .accessibilityZoomAction { action in
-                zoom(by: action.direction == .zoomIn ? 2 : 0.5)
+        CandleChart(
+            candles: model.candles,
+            window: $model.window,
+            selectedTime: $model.selectedTime,
+            selected: model.selectedCandle
+        )
+        .simultaneousGesture(pinch)
+        .accessibilityZoomAction { action in
+            zoom(by: action.direction == .zoomIn ? 2 : 0.5)
+        }
+        .overlay(alignment: .topLeading) {
+            if !model.window.isAtLatest {
+                latestButton
             }
-            .overlay(alignment: .topLeading) {
-                if !model.window.isAtLatest {
-                    latestButton
-                }
-            }
+        }
     }
 
     private var pinch: some Gesture {

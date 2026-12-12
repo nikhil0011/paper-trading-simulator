@@ -5,13 +5,22 @@ import SwiftUI
 struct CandleChart: View {
     let candles: [Candle]
     @Binding var window: ChartWindow
+    @Binding var selectedTime: Date?
+    let selected: Candle?
 
     var body: some View {
-        Chart(window.nearby(candles), id: \.openTime) { candle in
-            if candle.close >= candle.open {
-                hollowBody(candle)
-            } else {
-                filledBody(candle)
+        Chart {
+            if let selected {
+                RuleMark(x: .value("Time", selected.openTime))
+                    .foregroundStyle(Color(.selectionRule))
+                    .lineStyle(StrokeStyle(lineWidth: Stroke.normal, dash: [Spacing.xs]))
+            }
+            ForEach(window.nearby(candles), id: \.openTime) { candle in
+                if candle.close >= candle.open {
+                    hollowBody(candle)
+                } else {
+                    filledBody(candle)
+                }
             }
         }
         .chartXScale(domain: timeRange)
@@ -19,6 +28,7 @@ struct CandleChart: View {
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: window.length)
         .chartScrollPosition(x: $window.start)
+        .chartXSelection(value: $selectedTime)
         .chartXAxis {
             AxisMarks(values: .stride(by: .minute, count: window.count / 4)) {
                 AxisGridLine()
@@ -125,13 +135,18 @@ extension CandleChart {
 #if DEBUG
     #Preview {
         @Previewable @State var window = ChartWindow(interval: .standard)
-        CandleChart(candles: Candle.preview, window: $window)
-            .frame(height: 220)
-            .padding(Spacing.xl)
-            .onAppear {
-                if let newest = Candle.preview.last {
-                    window.update(newest: newest.openTime)
-                }
+        CandleChart(
+            candles: Candle.preview,
+            window: $window,
+            selectedTime: .constant(nil),
+            selected: nil
+        )
+        .frame(height: 220)
+        .padding(Spacing.xl)
+        .onAppear {
+            if let newest = Candle.preview.last {
+                window.update(newest: newest.openTime)
             }
+        }
     }
 #endif

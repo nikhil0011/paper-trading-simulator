@@ -67,4 +67,24 @@ struct ChartViewModelTests {
         await model.onAction(.zoom(0.5))
         #expect(model.window.count == 60)
     }
+    @Test func theCandleNearestTheFingerIsSelected() async {
+        Container.shared.marketRepository.register { CandleMarket(count: 10) }
+        let model = ChartViewModel()
+        await model.onAction(.watchCandles)
+        #expect(model.selectedCandle == nil)
+
+        model.selectedTime = Date(timeIntervalSince1970: 3 * 60 + 40)
+
+        #expect(model.selectedCandle?.openTime == Date(timeIntervalSince1970: 4 * 60))
+    }
+
+    @Test func nothingIsSelectedAwayFromTheCandles() async {
+        Container.shared.marketRepository.register { CandleMarket(count: 10) }
+        let model = ChartViewModel()
+        await model.onAction(.watchCandles)
+
+        model.selectedTime = Date(timeIntervalSince1970: 3_600)
+
+        #expect(model.selectedCandle == nil)
+    }
 }
