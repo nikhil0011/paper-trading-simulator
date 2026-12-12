@@ -8,7 +8,7 @@ struct PaperTraderApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Text("Paper Trader")
+            TradeView()
                 .task(id: scenePhase) {
                     await follow(scenePhase)
                 }
