@@ -4,7 +4,7 @@ import Testing
 
 @testable import Market
 
-private func kline(
+func kline(
     minute: Int,
     close: String = "100",
     closed: Bool = false,
@@ -94,6 +94,18 @@ struct LiveCandleTests {
         let all = await live(loader, [data])
 
         #expect(all.isEmpty)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func aSlowReaderGetsOnlyTheNewestCandles() async {
+        let sync = CandleSync(loader: loader(), interval: .oneMinute) { _ in }
+        await sync.loadOverREST()
+        await sync.load?.value
+
+        await sync.mergeLiveCandle(kline(minute: 3))
+
+        var candles = sync.candles.makeAsyncIterator()
+        #expect(await candles.next()?.candles.count == 4)
     }
 
     @Test func liveCandlesWaitForTheHistory() async {

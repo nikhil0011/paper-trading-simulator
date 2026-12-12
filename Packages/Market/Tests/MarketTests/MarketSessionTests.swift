@@ -96,6 +96,40 @@ struct MarketSessionTests {
     }
 
     @Test(.timeLimit(.minutes(1)))
+    func aDroppedPriceConnectionBlocksTradingAtOnce() async {
+        let setup = Setup()
+        await setup.session.resume()
+        await setup.prices[0].send(trade)
+        #expect(await freshPrice(setup.session))
+
+        await setup.prices[0].drop()
+
+        var states = setup.session.prices.makeAsyncIterator()
+        guard case .stale(let price) = await states.next() else {
+            Issue.record("the price stayed fresh")
+            return
+        }
+        #expect(price.receivedAt.duration(to: .now) < .seconds(5))
+        #expect(await setup.session.priceForTrade() == nil)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func aLiveCandleReachesTheChart() async {
+        let setup = Setup()
+        var candles = setup.session.candles.makeAsyncIterator()
+        await setup.session.resume()
+        var latest = await candles.next()
+
+        let live = kline(minute: 3, close: "105")
+        await setup.candles[0].send(String(decoding: live, as: UTF8.self))
+        while let set = latest, set.candles.count < 4 {
+            latest = await candles.next()
+        }
+
+        #expect(latest?.candles.last?.close == 105)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
     func tradingDoesNotWaitForTheHistory() async {
         let setup = Setup([.status(500)])
         await setup.session.resume()
