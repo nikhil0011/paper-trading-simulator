@@ -19,6 +19,7 @@ SwiftUI views, view models, navigation, and the Data folder (repositories that c
 - Colours come from the roles in `Theme/Colors.xcassets` and gaps from `Spacing`. No hex values or raw spacing numbers in views.
 - Text uses the fonts in `Theme/Typography.swift` and a String Catalog, with no hardcoded user-facing text. Use leading and trailing. Use one shared number and date formatter.
 - Up and down use an arrow or a sign as well as colour. Every control has an accessibility label, and a disabled Buy or Sell says why.
+- `CandleChart` takes `window` by value, with a binding for the scroll position only. Read through a binding, it can be newer than `candles` for one render, which hangs the app on an interval switch.
 - A market stream has one reader. Screens subscribe through `MarketRepository`, which never cancels its own.
 
 ## Testing

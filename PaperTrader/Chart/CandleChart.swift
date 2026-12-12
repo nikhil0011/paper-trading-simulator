@@ -4,7 +4,8 @@ import SwiftUI
 
 struct CandleChart: View {
     let candles: [Candle]
-    @Binding var window: ChartWindow
+    let window: ChartWindow
+    @Binding var scrollStart: Date
     @Binding var selectedTime: Date?
     let selected: Candle?
 
@@ -27,7 +28,7 @@ struct CandleChart: View {
         .chartYScale(domain: priceRange)
         .chartScrollableAxes(.horizontal)
         .chartXVisibleDomain(length: window.length)
-        .chartScrollPosition(x: $window.start)
+        .chartScrollPosition(x: $scrollStart)
         .chartXSelection(value: $selectedTime)
         .chartXAxis {
             AxisMarks(values: .stride(by: .minute, count: labelMinutes)) {
@@ -145,7 +146,8 @@ extension CandleChart {
         @Previewable @State var window = ChartWindow(interval: .standard)
         CandleChart(
             candles: Candle.preview,
-            window: $window,
+            window: window,
+            scrollStart: $window.start,
             selectedTime: .constant(nil),
             selected: nil
         )

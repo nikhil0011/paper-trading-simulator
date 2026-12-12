@@ -45,7 +45,8 @@ extension ChartView {
     private var chart: some View {
         CandleChart(
             candles: model.drawnCandles,
-            window: $model.window,
+            window: model.window,
+            scrollStart: $model.window.start,
             selectedTime: $model.selectedTime,
             selected: model.selectedCandle
         )
