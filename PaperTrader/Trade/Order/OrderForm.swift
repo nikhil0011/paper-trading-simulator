@@ -42,24 +42,8 @@ struct OrderForm: View {
 }
 
 #if DEBUG
-    #Preview("Empty") {
-        TradePreview { model in
-            OrderForm(model: model)
-                .padding(Spacing.xl)
-                .background(Color(.screenBackground))
-        }
-    }
-
     #Preview("Ready") {
         TradePreview(amount: "100") { model in
-            OrderForm(model: model)
-                .padding(Spacing.xl)
-                .background(Color(.screenBackground))
-        }
-    }
-
-    #Preview("Not enough dollars") {
-        TradePreview(amount: "20000") { model in
             OrderForm(model: model)
                 .padding(Spacing.xl)
                 .background(Color(.screenBackground))

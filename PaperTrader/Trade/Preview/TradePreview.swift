@@ -27,12 +27,11 @@
         }
 
         init(
-            price: PriceState = .preview,
-            amount: String = "",
+            amount: String,
             refusal: TradeError? = nil,
             @ViewBuilder content: @escaping (TradeViewModel) -> Content
         ) {
-            Self.useFixedData(price: price, refusal: refusal)
+            Self.useFixedData(refusal: refusal)
             _model = State(
                 initialValue: TradeViewModel(priceRefreshInterval: .zero, loaderDuration: .zero)
             )
@@ -41,12 +40,12 @@
             self.content = content
         }
 
-        static func useFixedData(price: PriceState = .preview, refusal: TradeError? = nil) {
+        static func useFixedData(refusal: TradeError? = nil) {
             Container.shared.tradingRepository.register {
                 PreviewTradingRepository(refusal: refusal)
             }
             Container.shared.marketRepository.register {
-                PreviewMarketRepository(price: price)
+                PreviewMarketRepository(price: .preview)
             }
         }
     }

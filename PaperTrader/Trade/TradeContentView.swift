@@ -17,15 +17,3 @@ struct TradeContentView: View {
         }
     }
 }
-
-#if DEBUG
-    #Preview("Ready to buy") {
-        TradePreview(amount: "100") { model in
-            ScrollView {
-                TradeContentView(wallet: .preview, model: model)
-                    .padding(Spacing.xl)
-            }
-            .background(Color(.screenBackground))
-        }
-    }
-#endif

@@ -59,9 +59,9 @@
 		D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */; };
 		E163610BC1DD594BF326EE40 /* MarketRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E80AEEBF1215AC445608248 /* MarketRepository.swift */; };
 		E823B717BB646016365B8AC2 /* Montserrat-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9CF12FA2CC7D69F6F8BEBBA9 /* Montserrat-SemiBold.ttf */; };
-		E8B451DFAFA3499091E6C929 /* TradePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 300CC844DC8F813AD4BA9A1D /* TradePreview.swift */; };
 		ECF8135F45CB1073CD3B78A0 /* OrderForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7D2EAF6CA7E80B38E271927 /* OrderForm.swift */; };
 		EFE84810D0DF1784598E2FE4 /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEF0DE63BF338F18F972214D /* Layout.swift */; };
+		FBC624A115344616C9966285 /* TradePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61E2FF57626B722E93524A2A /* TradePreview.swift */; };
 		FE3189A8E43D6EBE5FDE1D14 /* BalanceRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1A4B64EE7F9B5BA60ACDF1C /* BalanceRow.swift */; };
 /* End PBXBuildFile section */
 
@@ -89,7 +89,6 @@
 		284675C89828FEE8D2FE3D69 /* AmountField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmountField.swift; sourceTree = "<group>"; };
 		2A803AE044C5AB1867355223 /* TradingRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradingRepositoryTests.swift; sourceTree = "<group>"; };
 		2C16F19C013CA23F0A209876 /* LoadingButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoadingButton.swift; sourceTree = "<group>"; };
-		300CC844DC8F813AD4BA9A1D /* TradePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradePreview.swift; sourceTree = "<group>"; };
 		3250D450A9766F0A7992572B /* TradeError+Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TradeError+Text.swift"; sourceTree = "<group>"; };
 		32590A6A7CD11751F294C458 /* PriceHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceHeader.swift; sourceTree = "<group>"; };
 		33D83FA0F7FAD69DACCE6152 /* PriceFeedDebugView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceFeedDebugView.swift; sourceTree = "<group>"; };
@@ -103,6 +102,7 @@
 		59F26B98242B920B6C4A1C46 /* OrderDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OrderDraft.swift; sourceTree = "<group>"; };
 		5BF7B2D38F50A1AA51E04C96 /* PriceState+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PriceState+Display.swift"; sourceTree = "<group>"; };
 		6017C4E17F995F2FD0A4DB05 /* Toast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Toast.swift; sourceTree = "<group>"; };
+		61E2FF57626B722E93524A2A /* TradePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradePreview.swift; sourceTree = "<group>"; };
 		6665B87EBBFBEEF26DF0D1DE /* TradeText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeText.swift; sourceTree = "<group>"; };
 		6E1020B5159C794584768900 /* PaperTrader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperTrader.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		6EBA4608CA09726476DAD130 /* DeferredWalletStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeferredWalletStore.swift; sourceTree = "<group>"; };
@@ -179,6 +179,14 @@
 				2A803AE044C5AB1867355223 /* TradingRepositoryTests.swift */,
 			);
 			path = PaperTraderTests;
+			sourceTree = "<group>";
+		};
+		2547C138D5E5272F035B92A3 /* Preview */ = {
+			isa = PBXGroup;
+			children = (
+				61E2FF57626B722E93524A2A /* TradePreview.swift */,
+			);
+			path = Preview;
 			sourceTree = "<group>";
 		};
 		27685F4F4DE74293FCD71D46 /* Dependencies */ = {
@@ -285,12 +293,12 @@
 			isa = PBXGroup;
 			children = (
 				4AE0B8C83BC644B066C7E35A /* TradeContentView.swift */,
-				300CC844DC8F813AD4BA9A1D /* TradePreview.swift */,
 				6665B87EBBFBEEF26DF0D1DE /* TradeText.swift */,
 				240A7A0C9AE52B7CA5F5A296 /* TradeView.swift */,
 				B0861640034B97C0A9A7FB84 /* TradeViewModel.swift */,
 				964D4F8A1A594F69868F37DF /* Balance */,
 				93957F209237A2A87CCE30E3 /* Order */,
+				2547C138D5E5272F035B92A3 /* Preview */,
 				C1FEDCE0A138A1CA180DF405 /* Price */,
 			);
 			path = Trade;
@@ -490,7 +498,7 @@
 				8738842CF024C9CD72B25814 /* Toast.swift in Sources */,
 				46AD461C1AA2FF008BDD4CC2 /* TradeContentView.swift in Sources */,
 				05E44E04B125E1E172C5BF31 /* TradeError+Text.swift in Sources */,
-				E8B451DFAFA3499091E6C929 /* TradePreview.swift in Sources */,
+				FBC624A115344616C9966285 /* TradePreview.swift in Sources */,
 				8C9DB2B4D01CE9B86A3AD7AF /* TradeSide+Text.swift in Sources */,
 				42D5703007DCE991C1E02C72 /* TradeText.swift in Sources */,
 				57FCB5D2B6AEBE6C1CD67FC5 /* TradeView.swift in Sources */,
