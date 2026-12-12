@@ -149,4 +149,32 @@ struct TradeViewModelTests {
 
         #expect(model.portfolioValue == nil)
     }
+    @Test func theAmountIsReadForTheRegion() {
+        let model = TradeViewModel(locale: Locale(identifier: "de_DE"))
+
+        model.amountText = "1.234,5"
+
+        #expect(model.amount == Decimal(string: "1234.5"))
+        #expect(model.amountError == nil)
+    }
+
+    @Test func theSideDecidesHowManyDecimalPlacesAreAllowed() {
+        let model = TradeViewModel(locale: Locale(identifier: "en_US"))
+
+        model.amountText = "0.001"
+        #expect(model.amountError == .tooManyDecimalPlaces)
+
+        model.side = .sell
+        model.amountText = "0.001"
+        #expect(model.amountError == nil)
+    }
+
+    @Test func changingTheSideClearsTheAmount() {
+        let model = TradeViewModel()
+        model.amountText = "100"
+
+        model.side = .sell
+
+        #expect(model.amountText.isEmpty)
+    }
 }

@@ -9,10 +9,20 @@ import Observation
 final class TradeViewModel {
     @ObservationIgnored @Injected(\.tradingRepository) private var trading
     @ObservationIgnored @Injected(\.marketRepository) private var market
+    var side = TradeSide.buy {
+        didSet {
+            // A number of dollars must not turn into the same number of bitcoin.
+            if side != oldValue {
+                amountText = ""
+            }
+        }
+    }
+    var amountText = ""
     private(set) var viewState = ViewState<Wallet>.loading
     private(set) var priceState = PriceState.noPrice
     private(set) var connection = ConnectionState.connecting
     private let priceRefreshInterval: Duration
+    private let locale: Locale
 
     var shownPrice: Decimal? {
         switch priceState {
@@ -37,8 +47,29 @@ final class TradeViewModel {
         return wallet.totalValue(at: shownPrice)
     }
 
-    init(priceRefreshInterval: Duration = .milliseconds(250)) {
+    var amount: Decimal? {
+        try? parsedAmount.get()
+    }
+    var amountError: AmountError? {
+        if case .failure(let error) = parsedAmount {
+            error
+        } else {
+            nil
+        }
+    }
+    private var parsedAmount: Result<Decimal?, AmountError> {
+        Result { () throws(AmountError) in
+            try AmountParser.amount(
+                from: amountText,
+                decimalPlaces: side.amountCurrency.decimalPlaces,
+                locale: locale
+            )
+        }
+    }
+
+    init(priceRefreshInterval: Duration = .milliseconds(250), locale: Locale = .current) {
         self.priceRefreshInterval = priceRefreshInterval
+        self.locale = locale
     }
 
     func onAction(_ action: Action) async {

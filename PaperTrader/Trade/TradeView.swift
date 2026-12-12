@@ -32,6 +32,29 @@ struct TradeView: View {
         .foregroundStyle(.secondary)
     }
 
+    private var amountInput: some View {
+        VStack(alignment: .leading, spacing: Spacing.s) {
+            Picker(selection: $model.side) {
+                ForEach([TradeSide.buy, .sell], id: \.self) { side in
+                    Text(side.title)
+                }
+            } label: {
+                Text(TradeText.side)
+            }
+            .pickerStyle(.segmented)
+            TextField(text: $model.amountText) {
+                Text(model.side.amountLabel)
+            }
+            .keyboardType(.decimalPad)
+            .textFieldStyle(.roundedBorder)
+            if let error = model.amountError {
+                statusLabel(error.message, symbol: AppSymbol.invalidInput)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
     var body: some View {
         ScreenContainer(
             state: model.viewState,
@@ -40,6 +63,7 @@ struct TradeView: View {
             },
             content: balances
         )
+        .scrollDismissesKeyboard(.immediately)
         .task {
             await model.onAction(.load)
         }
@@ -68,6 +92,8 @@ extension TradeView {
                 TradeText.portfolioValue,
                 model.portfolioValue.map { DisplayFormat.usd($0.amount) } ?? TradeText.missingValue
             )
+            Divider()
+            amountInput
         }
     }
 
