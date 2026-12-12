@@ -1,4 +1,4 @@
-enum ConnectionState: Equatable, Sendable {
+public enum ConnectionState: Equatable, Sendable {
     case connecting
     case connected
     case reconnecting(attempt: Int)

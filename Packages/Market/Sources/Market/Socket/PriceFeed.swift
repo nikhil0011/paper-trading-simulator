@@ -1,10 +1,9 @@
 import Foundation
 import Model
 
-actor PriceFeed {
-    // Both streams outlive any single connection, so a reconnect needs no new consumer.
-    nonisolated let messages: AsyncStream<Data>
-    nonisolated let states: AsyncStream<ConnectionState>
+public actor PriceFeed {
+    public nonisolated let messages: AsyncStream<Data>
+    public nonisolated let states: AsyncStream<ConnectionState>
     private(set) var state = ConnectionState.connecting
     private var socket: (any PriceSocket)?
     private var running: Task<Void, Never>?
@@ -17,7 +16,7 @@ actor PriceFeed {
 
     init(
         makeSocket: @escaping @Sendable () async -> any PriceSocket,
-        backoff: Backoff = .standard,
+        backoff: Backoff,
         pauseBeforeRetry: @escaping @Sendable (Duration) async throws -> Void = {
             try await Task.sleep(for: $0)
         }
@@ -29,7 +28,11 @@ actor PriceFeed {
         (states, stateOutput) = AsyncStream.makeStream(of: ConnectionState.self)
     }
 
-    func start() {
+    public init(makeSocket: @escaping @Sendable () async -> any PriceSocket) {
+        self.init(makeSocket: makeSocket, backoff: .standard)
+    }
+
+    public func start() {
         guard running == nil else {
             return
         }
@@ -38,7 +41,7 @@ actor PriceFeed {
         }
     }
 
-    func stop() async {
+    public func stop() async {
         let loop = running
         running = nil
         loop?.cancel()

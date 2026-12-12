@@ -1,14 +1,14 @@
 import Foundation
 
-struct URLSessionPriceSocket: PriceSocket {
+public struct URLSessionPriceSocket: PriceSocket {
     private let task: URLSessionWebSocketTask
 
-    init(url: URL, session: URLSession = .shared) {
+    public init(url: URL, session: URLSession = .shared) {
         task = session.webSocketTask(with: url)
     }
 
     // A ping answered by the server is the only sign the handshake worked.
-    func connect() async throws(PriceSocketError) {
+    public func connect() async throws(PriceSocketError) {
         task.resume()
         do {
             try await withCheckedThrowingContinuation {
@@ -26,7 +26,7 @@ struct URLSessionPriceSocket: PriceSocket {
         }
     }
 
-    func messages() -> AsyncThrowingStream<Data, any Error> {
+    public func messages() -> AsyncThrowingStream<Data, any Error> {
         let (stream, continuation) = AsyncThrowingStream.makeStream(of: Data.self)
         let reader = Task {
             do {
@@ -50,7 +50,7 @@ struct URLSessionPriceSocket: PriceSocket {
         return stream
     }
 
-    func close() {
+    public func close() {
         task.cancel(with: .goingAway, reason: nil)
     }
 }
