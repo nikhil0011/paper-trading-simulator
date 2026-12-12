@@ -2,29 +2,32 @@ import Foundation
 import Model
 
 public actor PriceFeed {
-    public nonisolated let messages: AsyncStream<Data>
+    public nonisolated let messages: AsyncStream<ReceivedMessage>
     public nonisolated let states: AsyncStream<ConnectionState>
     private(set) var state = ConnectionState.connecting
     private var socket: (any PriceSocket)?
     private var running: Task<Void, Never>?
-    private let output: AsyncStream<Data>.Continuation
+    private let output: AsyncStream<ReceivedMessage>.Continuation
     private let stateOutput: AsyncStream<ConnectionState>.Continuation
     private let makeSocket: @Sendable () async -> any PriceSocket
     private let backoff: Backoff
+    private let time: any TimeProvider
     private let pauseBeforeRetry: @Sendable (Duration) async throws -> Void
     private let logger = makeLogger(category: "Market")
 
     init(
         makeSocket: @escaping @Sendable () async -> any PriceSocket,
         backoff: Backoff,
+        time: any TimeProvider = ContinuousTimeProvider(),
         pauseBeforeRetry: @escaping @Sendable (Duration) async throws -> Void = {
             try await Task.sleep(for: $0)
         }
     ) {
         self.makeSocket = makeSocket
         self.backoff = backoff
+        self.time = time
         self.pauseBeforeRetry = pauseBeforeRetry
-        (messages, output) = AsyncStream.makeStream(of: Data.self)
+        (messages, output) = AsyncStream.makeStream(of: ReceivedMessage.self)
         (states, stateOutput) = AsyncStream.makeStream(of: ConnectionState.self)
     }
 
@@ -76,7 +79,7 @@ public actor PriceFeed {
             setState(.connected)
             for try await message in connection.messages() {
                 onMessage()
-                output.yield(message)
+                output.yield(ReceivedMessage(data: message, receivedAt: time.now))
             }
         } catch {
             logger.debug("socket ended: \(String(describing: error), privacy: .public)")
@@ -94,5 +97,10 @@ public actor PriceFeed {
     private func setState(_ new: ConnectionState) {
         state = new
         stateOutput.yield(new)
+    }
+
+    public struct ReceivedMessage: Sendable {
+        public let data: Data
+        public let receivedAt: ContinuousClock.Instant
     }
 }

@@ -5,7 +5,7 @@ Pure module that decides every trade, so balances stay right even when the UI or
 ## Owns
 - Buy and sell rules, wallet math over `usdBalance` and `btcBalance`, and the trade guards.
 - Average-cost profit and loss: one running average cost for the BTC balance. A buy blends the new price in; a sell leaves the average unchanged and books the profit against it.
-- The stale-price rule, trade IDs (idempotency) and reset.
+- Trade IDs (idempotency) and reset. The stale-price rule lives in Model, shared with Market.
 
 ## Must not import
 - UI, networking or the database. It imports Model only.

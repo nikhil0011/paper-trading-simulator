@@ -1,8 +1,7 @@
 import Foundation
-import Model
 import Testing
 
-@testable import Engine
+@testable import Model
 
 private func isStale(afterAge age: Duration) -> Bool {
     let received = ContinuousClock.now
@@ -29,5 +28,15 @@ struct StalePriceRuleTests {
         )
 
         #expect(!rule.isStale(PriceSnapshot(price: 100, receivedAt: received)))
+    }
+
+    @Test(arguments: [(2, 3), (5, 0), (9, 0)])
+    func timeLeftCountsDownToZero(age: Int, left: Int) {
+        let received = ContinuousClock.now
+        let rule = StalePriceRule(time: FixedTime(now: received.advanced(by: .seconds(age))))
+
+        let remaining = rule.timeLeft(for: PriceSnapshot(price: 100, receivedAt: received))
+
+        #expect(remaining == .seconds(left))
     }
 }

@@ -1,7 +1,6 @@
-import Model
 import Testing
 
-@testable import Engine
+@testable import Model
 
 struct StalePriceRealClockTests {
     @Test func aPriceJustReceivedIsFresh() {

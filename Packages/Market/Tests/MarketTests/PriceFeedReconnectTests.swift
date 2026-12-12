@@ -76,8 +76,8 @@ struct PriceFeedReconnectTests {
         await feed.start()
         var messages = feed.messages.makeAsyncIterator()
 
-        #expect(await messages.next() == Data("before".utf8))
-        #expect(await messages.next() == Data("after".utf8))
+        #expect(await messages.next()?.data == Data("before".utf8))
+        #expect(await messages.next()?.data == Data("after".utf8))
     }
 
     @Test func aMessageResetsTheWaitBackToTheStart() async {
