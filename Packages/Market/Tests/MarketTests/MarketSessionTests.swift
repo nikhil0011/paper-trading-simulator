@@ -48,13 +48,15 @@ private struct Setup {
         let candleSource = SocketSource(candles)
         session = MarketSession(
             priceFeed: SocketFeed { await priceSource.next() },
-            candleFeed: SocketFeed(
-                makeSocket: { await candleSource.next() },
-                backoff: .standard
-            ) { wait in
-                // A socket that cannot connect is tried once, then left waiting.
-                if candles.first?.canConnect == false {
-                    try await Task.sleep(for: .seconds(3600))
+            candleFeed: { _ in
+                SocketFeed(
+                    makeSocket: { await candleSource.next() },
+                    backoff: .standard
+                ) { wait in
+                    // A socket that cannot connect is tried once, then left waiting.
+                    if candles.first?.canConnect == false {
+                        try await Task.sleep(for: .seconds(3600))
+                    }
                 }
             },
             loader: CandleLoader(service: CandleService(client: client)),
@@ -266,5 +268,64 @@ struct MarketSessionTests {
         #expect(await freshPrice(setup.session))
 
         #expect(await setup.session.priceForTrade()?.price == 50000)
+    }
+    @Test(.timeLimit(.minutes(1)))
+    func anotherIntervalLoadsItsOwnHistoryAndReplacesTheCandleSocket() async {
+        let setup = Setup()
+        var candles = setup.session.candles.makeAsyncIterator()
+        await setup.session.resume()
+        _ = await candles.next()
+
+        await setup.session.select(.fiveMinutes)
+
+        await setup.candles[0].closed()
+        while let set = await candles.next(), set.interval != .fiveMinutes {}
+        let asked = await setup.transport.requests.last?.url?.query() ?? ""
+        #expect(asked.contains("interval=5m"))
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func aHistoryThatArrivesAfterTheSwitchIsNotShown() async {
+        let setup = Setup(candles: unreachable(), held: true)
+        var candles = setup.session.candles.makeAsyncIterator()
+        await setup.session.resume()
+        while await setup.transport.requests.count < 1 {
+            await Task.yield()
+        }
+
+        await setup.session.select(.fiveMinutes)
+        await setup.transport.release()
+
+        #expect(await candles.next()?.interval == .fiveMinutes)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func savedCandlesAreShownWhenGoingBackToAnInterval() async {
+        // One candle socket for each switch.
+        let sockets = unreachable() + unreachable()
+        let setup = Setup([ok, ok, .status(500)], candles: sockets)
+        var candles = setup.session.candles.makeAsyncIterator()
+        await setup.session.resume()
+        _ = await candles.next()
+        await setup.session.select(.fiveMinutes)
+        _ = await candles.next()
+
+        await setup.session.select(.oneMinute)
+
+        let shown = await candles.next()
+        #expect(shown?.interval == .oneMinute)
+        #expect(shown?.candles.count == 3)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func choosingAnIntervalWhilePausedWaitsForResume() async {
+        let setup = Setup(candles: unreachable())
+        var candles = setup.session.candles.makeAsyncIterator()
+
+        await setup.session.select(.oneHour)
+        #expect(await setup.transport.requests.isEmpty)
+        await setup.session.resume()
+
+        #expect(await candles.next()?.interval == .oneHour)
     }
 }

@@ -29,6 +29,12 @@ public actor CandleLoader {
         return stream
     }
 
+    func saved(for symbol: Symbol, interval: CandleInterval) -> CandleSet? {
+        entries[Key(symbol: symbol, interval: interval)].map {
+            CandleSet(candles: $0.candles, interval: interval)
+        }
+    }
+
     /// The saved candles with a live one merged in, or `nil` if it changes nothing.
     func add(_ data: Data, for symbol: Symbol, interval: CandleInterval) -> CandleSet? {
         let key = Key(symbol: symbol, interval: interval)

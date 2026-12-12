@@ -1,5 +1,6 @@
 import Factory
 import Foundation
+import Market
 import Model
 import Observation
 
@@ -11,6 +12,12 @@ final class ChartViewModel {
     var selectedTime: Date?
     private(set) var candles: [Candle] = []
     private var countBeforeZoom: Int?
+    // Nil until the user picks one: until then the chart shows what `Market` sends.
+    private var chosenInterval: CandleInterval?
+
+    var drawnCandles: [Candle] {
+        CandleReduction.reduced(candles, by: window.groupSize, interval: window.interval)
+    }
 
     // The candle nearest the finger, or none where the history has a hole.
     var selectedCandle: Candle? {
@@ -20,8 +27,8 @@ final class ChartViewModel {
         let distance = { (candle: Candle) in
             abs(candle.openTime.timeIntervalSince(selectedTime))
         }
-        let nearest = candles.min { distance($0) < distance($1) }
-        return nearest.flatMap { distance($0) <= window.interval.seconds ? $0 : nil }
+        let nearest = drawnCandles.min { distance($0) < distance($1) }
+        return nearest.flatMap { distance($0) <= window.drawnSeconds ? $0 : nil }
     }
 
     func onAction(_ action: Action) async {
@@ -34,6 +41,8 @@ final class ChartViewModel {
             countBeforeZoom = nil
         case .showLatest:
             window.showLatest()
+        case .select(let interval):
+            await select(interval)
         }
     }
 
@@ -42,17 +51,36 @@ final class ChartViewModel {
         case zoom(Double)
         case endZoom
         case showLatest
+        case select(CandleInterval)
     }
 }
 
 extension ChartViewModel {
     private func watchCandles() async {
         for await set in await market.candles() {
+            // A set for the interval the user just left can still be on its way.
+            if let chosenInterval, set.interval != chosenInterval {
+                continue
+            }
+            if set.interval != window.interval {
+                window = ChartWindow(interval: set.interval)
+            }
             candles = set.candles
             if let newest = set.candles.last {
                 window.update(newest: newest.openTime)
             }
         }
+    }
+
+    private func select(_ interval: CandleInterval) async {
+        guard interval != window.interval else {
+            return
+        }
+        chosenInterval = interval
+        window = ChartWindow(interval: interval)
+        candles = []
+        selectedTime = nil
+        await market.select(interval)
     }
 
     // A pinch reports how far it is from where it began, not from the last report.

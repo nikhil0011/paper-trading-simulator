@@ -12,6 +12,8 @@ private struct FakeMarket: LiveMarket {
     let prices = AsyncStream<PriceState> { $0.finish() }
     let connections = AsyncStream<ConnectionState> { $0.finish() }
 
+    func select(_ interval: CandleInterval) {}
+
     func resume() async {}
 
     func pause() async {}

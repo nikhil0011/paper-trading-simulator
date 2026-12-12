@@ -30,12 +30,9 @@ struct CandleChart: View {
         .chartScrollPosition(x: $window.start)
         .chartXSelection(value: $selectedTime)
         .chartXAxis {
-            AxisMarks(values: .stride(by: .minute, count: window.count / 4)) {
+            AxisMarks(values: .stride(by: .minute, count: labelMinutes)) {
                 AxisGridLine()
-                AxisValueLabel(
-                    format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute(),
-                    collisionResolution: .greedy
-                )
+                AxisValueLabel(format: timeFormat, collisionResolution: .greedy)
             }
         }
         .chartYAxis {
@@ -55,7 +52,7 @@ struct CandleChart: View {
 
 extension CandleChart {
     private var halfBody: TimeInterval {
-        window.interval.seconds * 0.35
+        window.drawnSeconds * 0.35
     }
 
     private var timeRange: ClosedRange<Date> {
@@ -76,6 +73,17 @@ extension CandleChart {
         let high = shown.map { plotted($0.high) }.max() ?? 0
         let margin = max((high - low) * 0.05, 1)
         return (low - margin)...(high + margin)
+    }
+
+    // Four labels across the screen, whatever the interval.
+    private var labelMinutes: Int {
+        max(Int(window.length / 60 / 4), 1)
+    }
+
+    private var timeFormat: Date.FormatStyle {
+        window.length > 2 * 24 * 60 * 60
+            ? .dateTime.day().month()
+            : .dateTime.hour(.defaultDigits(amPM: .omitted)).minute()
     }
 
     private var latestPrice: String {

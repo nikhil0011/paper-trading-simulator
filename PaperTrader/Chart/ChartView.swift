@@ -5,11 +5,18 @@ struct ChartView: View {
     @State private var model: ChartViewModel
 
     var body: some View {
-        content
-            .card()
-            .task {
-                await model.onAction(.watchCandles)
+        VStack(spacing: Spacing.l) {
+            IntervalPicker(selected: model.window.interval) { interval in
+                Task {
+                    await model.onAction(.select(interval))
+                }
             }
+            content
+        }
+        .card()
+        .task {
+            await model.onAction(.watchCandles)
+        }
     }
 
     init(model: ChartViewModel = ChartViewModel()) {
@@ -26,8 +33,8 @@ extension ChartView {
                 .accessibilityLabel(Text(CommonText.loading))
         } else {
             VStack(spacing: Spacing.l) {
-                if let candle = model.selectedCandle ?? model.candles.last {
-                    CandleValues(candle: candle)
+                if let candle = model.selectedCandle ?? model.drawnCandles.last {
+                    CandleValues(candle: candle, interval: model.window.interval)
                 }
                 chart
                     .frame(height: ChartSize.height)
@@ -37,7 +44,7 @@ extension ChartView {
 
     private var chart: some View {
         CandleChart(
-            candles: model.candles,
+            candles: model.drawnCandles,
             window: $model.window,
             selectedTime: $model.selectedTime,
             selected: model.selectedCandle

@@ -39,7 +39,7 @@ struct ChartWindowTests {
         #expect(!window.isAtLatest)
     }
 
-    @Test(arguments: [(1, 20), (40, 40), (1_000, 150)])
+    @Test(arguments: [(1, 20), (40, 40), (1_000, 500)])
     func zoomStopsAtTheLimits(asked: Int, shown: Int) {
         var window = window(newest: 499)
 
@@ -65,5 +65,22 @@ struct ChartWindowTests {
         window.showLatest()
 
         #expect(window.isAtLatest)
+    }
+
+    @Test(arguments: [(60, 1), (100, 1), (101, 2), (500, 5)])
+    func candlesAreMergedWhenTooManyWouldBeDrawn(count: Int, groupSize: Int) {
+        var window = window(newest: 499)
+
+        window.zoom(to: count)
+
+        #expect(window.groupSize == groupSize)
+    }
+    @Test func aMergedChartLeavesRoomForTheNewestBody() {
+        var window = window(newest: 499)
+
+        window.zoom(to: 500)
+
+        // Five minutes to a body, so two and a half minutes of room after it.
+        #expect(window.start == minute(499).addingTimeInterval(150 - 500 * 60))
     }
 }

@@ -20,6 +20,8 @@ private actor RecordingMarket: LiveMarket {
         (connections, connectionOutput) = AsyncStream.makeStream(of: ConnectionState.self)
     }
 
+    func select(_ interval: CandleInterval) {}
+
     func resume() {
         calls.append("resume")
     }

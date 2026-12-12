@@ -80,6 +80,8 @@ private struct StubMarket: MarketRepository {
         AsyncStream { $0.finish() }
     }
 
+    func select(_ interval: CandleInterval) {}
+
     func resume() async {}
 
     func pause() async {}

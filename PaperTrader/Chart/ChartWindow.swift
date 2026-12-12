@@ -3,13 +3,21 @@ import Model
 
 // The part of the history the chart shows.
 struct ChartWindow: Equatable {
-    static let countLimits = 20...150
+    static let countLimits = 20...500
+    // More bodies than this are too thin to read, so neighbours are merged.
+    static let drawnLimit = 100
 
     var start = Date.distantPast
     private(set) var count = 60
     private(set) var newest: Date?
     let interval: CandleInterval
 
+    var groupSize: Int {
+        (count + Self.drawnLimit - 1) / Self.drawnLimit
+    }
+    var drawnSeconds: TimeInterval {
+        Double(groupSize) * interval.seconds
+    }
     var length: TimeInterval {
         Double(count) * interval.seconds
     }
@@ -17,7 +25,9 @@ struct ChartWindow: Equatable {
         start >= latestStart.addingTimeInterval(-interval.seconds)
     }
     private var latestStart: Date {
-        (newest ?? .distantPast).addingTimeInterval(interval.seconds - length)
+        // A merged body is wider than one interval and needs the room to show whole.
+        let margin = max(interval.seconds, drawnSeconds / 2)
+        return (newest ?? .distantPast).addingTimeInterval(margin - length)
     }
 
     init(interval: CandleInterval) {

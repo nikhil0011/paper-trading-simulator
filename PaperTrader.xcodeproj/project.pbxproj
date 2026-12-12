@@ -28,10 +28,12 @@
 		4C23B2F694FEDE989B7CCCC9 /* ContainerIsolationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */; };
 		4CD972CA51AA128E35A0EDDF /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = E5C23F54A2F50148391982F2 /* Localizable.xcstrings */; };
 		57FCB5D2B6AEBE6C1CD67FC5 /* TradeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 240A7A0C9AE52B7CA5F5A296 /* TradeView.swift */; };
+		5A1A1E390B65C81781143330 /* IntervalPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75E551E5803CC6D82D5410A /* IntervalPicker.swift */; };
 		5D39B747E85CEEF742575F0D /* Engine in Frameworks */ = {isa = PBXBuildFile; productRef = 0F68D77C79E2BA4A47FADDCB /* Engine */; };
 		5DEDBED8AD0294DFDF77B1D6 /* AppSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD6A8CE39FED71E6F9477A87 /* AppSymbol.swift */; };
 		5E611966B6A7154B4E033498 /* TradingRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDD9823DF1AC5354FB4F4E9C /* TradingRepository.swift */; };
 		65837AAF1A331AE8E6990792 /* OrderDraftTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 007DE92D953EDD69EF5ACE82 /* OrderDraftTests.swift */; };
+		688C1A54DD5C7096CA77CDCE /* CandleInterval+Text.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B540C28DDC89B5A015F12EB /* CandleInterval+Text.swift */; };
 		69CDA7578C2369D549A3762E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DBADED0D8109BDBF46BDA287 /* Colors.xcassets */; };
 		6A68BACBAA3FAB4AC86E121F /* Broadcast.swift in Sources */ = {isa = PBXBuildFile; fileRef = DCB32A07AED1F11E21913023 /* Broadcast.swift */; };
 		6C45785E6B5BF251BA1654BD /* Montserrat-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 23BD502EE8FDDCA818DEB806 /* Montserrat-Medium.ttf */; };
@@ -108,6 +110,7 @@
 		3EE2488542251AC1C5740DB2 /* DeferredWalletStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeferredWalletStoreTests.swift; sourceTree = "<group>"; };
 		478F7BED2D0F01E149C14BDB /* ChartWindowTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartWindowTests.swift; sourceTree = "<group>"; };
 		4AE0B8C83BC644B066C7E35A /* TradeContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradeContentView.swift; sourceTree = "<group>"; };
+		4B540C28DDC89B5A015F12EB /* CandleInterval+Text.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CandleInterval+Text.swift"; sourceTree = "<group>"; };
 		4C473665E2D0098BF85496B0 /* Typography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Typography.swift; sourceTree = "<group>"; };
 		500B13372DF7B7564FBCEE15 /* ViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewState.swift; sourceTree = "<group>"; };
 		55AA5E18B77CD45DA3F3C8A7 /* SidePicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SidePicker.swift; sourceTree = "<group>"; };
@@ -133,6 +136,7 @@
 		B670D1944B0A18EDD5890021 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
 		BDECA086C34AC072779872BC /* ChartViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChartViewModelTests.swift; sourceTree = "<group>"; };
 		BEF0DE63BF338F18F972214D /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
+		C75E551E5803CC6D82D5410A /* IntervalPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntervalPicker.swift; sourceTree = "<group>"; };
 		CD6A8CE39FED71E6F9477A87 /* AppSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSymbol.swift; sourceTree = "<group>"; };
 		CDD9823DF1AC5354FB4F4E9C /* TradingRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradingRepository.swift; sourceTree = "<group>"; };
 		D312E759FC2701CD081DEBEB /* Candle+Preview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Candle+Preview.swift"; sourceTree = "<group>"; };
@@ -206,11 +210,13 @@
 			children = (
 				D312E759FC2701CD081DEBEB /* Candle+Preview.swift */,
 				0DC1B07F935E6BA12324FA9C /* CandleChart.swift */,
+				4B540C28DDC89B5A015F12EB /* CandleInterval+Text.swift */,
 				B49DD3FDF8C2C4E68353D511 /* CandleValues.swift */,
 				8B122358D55A808055FEDC39 /* ChartText.swift */,
 				A14B1ADE92549B184BC6ACA6 /* ChartView.swift */,
 				DD764C40BF37A70A70D00EBE /* ChartViewModel.swift */,
 				353D4CCB31849D2E511E1C74 /* ChartWindow.swift */,
+				C75E551E5803CC6D82D5410A /* IntervalPicker.swift */,
 			);
 			path = Chart;
 			sourceTree = "<group>";
@@ -516,6 +522,7 @@
 				6A68BACBAA3FAB4AC86E121F /* Broadcast.swift in Sources */,
 				919379EE12E35B64B042FEAA /* Candle+Preview.swift in Sources */,
 				96A30C4A9763C823EC7B437E /* CandleChart.swift in Sources */,
+				688C1A54DD5C7096CA77CDCE /* CandleInterval+Text.swift in Sources */,
 				00996AC2A463CCA4A3DA5BC8 /* CandleValues.swift in Sources */,
 				C100C19C52E809C1D0364479 /* ChartText.swift in Sources */,
 				BDE63947BCF64CC271A3FA3F /* ChartView.swift in Sources */,
@@ -526,6 +533,7 @@
 				9E195BE73537AF2B07E27AD6 /* Container+Services.swift in Sources */,
 				18CF24EA9ED3BB76E1CD2B73 /* DeferredWalletStore.swift in Sources */,
 				C31FF6964E634C15FA774698 /* DisplayFormat.swift in Sources */,
+				5A1A1E390B65C81781143330 /* IntervalPicker.swift in Sources */,
 				EFE84810D0DF1784598E2FE4 /* Layout.swift in Sources */,
 				AA019685790A481ABDEDC577 /* LoadingButton.swift in Sources */,
 				E163610BC1DD594BF326EE40 /* MarketRepository.swift in Sources */,

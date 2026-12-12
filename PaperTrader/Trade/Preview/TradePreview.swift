@@ -108,6 +108,8 @@
             only(CandleSet(candles: Candle.preview, interval: .standard))
         }
 
+        func select(_ interval: CandleInterval) {}
+
         func resume() {}
 
         func pause() {}

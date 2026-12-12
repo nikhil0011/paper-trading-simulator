@@ -26,6 +26,7 @@ REST candles and the live WebSocket price feed. It imports Model only.
 - The app sees the live market through `LiveMarket`. `MarketSession` runs the feeds; `CandleSync` loads and merges candles.
 - `resume()` loads history over REST without waiting for a socket, and `connected` loads it again to close the gap.
 - Trading needs a fresh price only, never candles. A lost price connection makes the price stale and resets the jump check, or a large move while away would reject every price.
+- Choosing another interval replaces the candle socket and load; the `candles` stream stays, and each set says its interval so a late one can be dropped.
 - A new history load is queued behind the running one. Cancelling instead would let `RESTClient` join the new call to the older request.
 - `candles` and `prices` have one long-lived reader each. An `AsyncStream` ends for good when its reader is cancelled, so a screen's `.task` must not read them directly.
 - One `CandleLoader`, shared by the app: it owns the candle list for both REST and live. Raw candle messages are never dropped, or a closing candle is lost; only the published list is newest-only.

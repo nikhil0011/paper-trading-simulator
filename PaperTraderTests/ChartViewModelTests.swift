@@ -36,6 +36,8 @@ private struct CandleMarket: MarketRepository {
         AsyncStream { $0.finish() }
     }
 
+    func select(_ interval: CandleInterval) {}
+
     func resume() {}
 
     func pause() {}
@@ -86,5 +88,19 @@ struct ChartViewModelTests {
         model.selectedTime = Date(timeIntervalSince1970: 3_600)
 
         #expect(model.selectedCandle == nil)
+    }
+    @Test func pickingAnIntervalEmptiesTheChartUntilItsCandlesArrive() async {
+        Container.shared.marketRepository.register { CandleMarket(count: 10) }
+        let model = ChartViewModel()
+        await model.onAction(.watchCandles)
+
+        await model.onAction(.select(.oneHour))
+
+        #expect(model.window.interval == .oneHour)
+        #expect(model.candles.isEmpty)
+
+        // The stub only has one-minute candles, which are now the wrong ones.
+        await model.onAction(.watchCandles)
+        #expect(model.candles.isEmpty)
     }
 }

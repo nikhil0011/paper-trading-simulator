@@ -3,10 +3,18 @@ import SwiftUI
 
 struct CandleValues: View {
     let candle: Candle
+    let interval: CandleInterval
+
+    // A daily candle is a day in UTC, so it has no time and no local date.
+    private var timeFormat: Date.FormatStyle {
+        interval == .oneDay
+            ? Date.FormatStyle(timeZone: .gmt).day().month()
+            : .dateTime.day().month().hour().minute()
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
-            Text(candle.openTime, format: .dateTime.day().month().hour().minute())
+            Text(candle.openTime, format: timeFormat)
                 .foregroundStyle(Color(.textSecondary))
             Grid(alignment: .leading, horizontalSpacing: Spacing.l, verticalSpacing: Spacing.xs) {
                 GridRow {
@@ -40,7 +48,7 @@ extension CandleValues {
 
 #if DEBUG
     #Preview {
-        CandleValues(candle: Candle.preview[0])
+        CandleValues(candle: Candle.preview[0], interval: .standard)
             .padding(Spacing.xl)
     }
 #endif
