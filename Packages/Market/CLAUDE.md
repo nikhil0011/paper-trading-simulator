@@ -13,7 +13,7 @@ REST candles and the live WebSocket price feed. It imports Model only.
 ## Rules
 - A price passes every layer before it reaches the engine: strict decode, parse as `Decimal`, sanity (above zero, expected symbol), jump check against the last accepted price, then freshness.
 - Candles over REST are all or nothing: one bad row rejects the reply, so a gap is never silent. The last row is the forming candle, whatever the phone's clock says.
-- A bad message is dropped and counted at debug level. It never reaches the engine and never crashes.
+- A bad message is dropped and logged at debug level. It never reaches the engine and never crashes.
 - Staleness uses the device receive time, not the exchange timestamp.
 - Reconnect with exponential backoff and jitter, capped, with no fixed attempt limit. Resync candles over REST after every reconnect.
 - Going to the background closes the socket and marks the price stale. Returning reconnects and reloads; trading waits for a new price, not for the candles.

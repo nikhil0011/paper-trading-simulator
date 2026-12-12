@@ -33,8 +33,8 @@ extension CandleInterval {
     }
 }
 
-extension CandleMerge {
-    private static func combined(_ ours: Candle?, with rest: Candle) -> Candle {
+private extension CandleMerge {
+    static func combined(_ ours: Candle?, with rest: Candle) -> Candle {
         guard let ours else {
             return rest
         }

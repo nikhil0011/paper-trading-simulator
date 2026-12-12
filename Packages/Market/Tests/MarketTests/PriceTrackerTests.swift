@@ -97,14 +97,13 @@ struct PriceTrackerTests {
         #expect(await tracker.freshPrice() == expected)
     }
 
-    @Test func aRejectedMessageIsCountedAndTheLastPriceStays() async {
+    @Test func aRejectedMessageIsIgnoredAndTheLastPriceStays() async {
         let tracker = makeTracker(time, alarm)
         await tracker.receive(message(trade(), at: time))
 
         await tracker.receive(message(trade(price: "5"), at: time))
         await tracker.receive(message(Data("hello".utf8), at: time))
 
-        #expect(await tracker.rejectedCount == 2)
         #expect(await tracker.freshPrice()?.price == 50000)
     }
 
