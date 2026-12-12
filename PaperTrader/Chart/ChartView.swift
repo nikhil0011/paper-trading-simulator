@@ -25,7 +25,59 @@ extension ChartView {
                 .frame(maxWidth: .infinity)
                 .accessibilityLabel(Text(CommonText.loading))
         } else {
-            CandleChart(candles: model.candles, interval: .standard)
+            chart
+        }
+    }
+
+    private var chart: some View {
+        CandleChart(candles: model.candles, window: $model.window)
+            .simultaneousGesture(pinch)
+            .accessibilityZoomAction { action in
+                zoom(by: action.direction == .zoomIn ? 2 : 0.5)
+            }
+            .overlay(alignment: .topLeading) {
+                if !model.window.isAtLatest {
+                    latestButton
+                }
+            }
+    }
+
+    private var pinch: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                Task {
+                    await model.onAction(.zoom(value.magnification))
+                }
+            }
+            .onEnded { _ in
+                Task {
+                    await model.onAction(.endZoom)
+                }
+            }
+    }
+
+    private var latestButton: some View {
+        Button {
+            Task {
+                await model.onAction(.showLatest)
+            }
+        } label: {
+            Label {
+                Text(ChartText.latest)
+            } icon: {
+                Image(systemName: AppSymbol.latest)
+            }
+            .font(.appCaption)
+        }
+        .buttonStyle(.bordered)
+        .tint(Color(.buttonPrimary))
+        .controlSize(.small)
+    }
+
+    private func zoom(by magnification: Double) {
+        Task {
+            await model.onAction(.zoom(magnification))
+            await model.onAction(.endZoom)
         }
     }
 }

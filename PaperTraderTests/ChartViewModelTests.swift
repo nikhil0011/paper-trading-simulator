@@ -44,13 +44,27 @@ private struct CandleMarket: MarketRepository {
 @MainActor
 @Suite(.container)
 struct ChartViewModelTests {
-    @Test func onlyTheNewestCandlesAreShown() async {
+    @Test func theChartStartsAtTheNewestCandles() async {
         Container.shared.marketRepository.register { CandleMarket(count: 100) }
         let model = ChartViewModel()
 
         await model.onAction(.watchCandles)
 
-        #expect(model.candles.count == ChartViewModel.shownCount)
-        #expect(model.candles.last?.openTime == Date(timeIntervalSince1970: 99 * 60))
+        #expect(model.candles.count == 100)
+        #expect(model.window.newest == Date(timeIntervalSince1970: 99 * 60))
+        #expect(model.window.isAtLatest)
+    }
+
+    @Test func aPinchIsMeasuredFromWhereItBegan() async {
+        Container.shared.marketRepository.register { CandleMarket(count: 100) }
+        let model = ChartViewModel()
+
+        await model.onAction(.zoom(1.5))
+        await model.onAction(.zoom(2))
+        #expect(model.window.count == 30)
+
+        await model.onAction(.endZoom)
+        await model.onAction(.zoom(0.5))
+        #expect(model.window.count == 60)
     }
 }

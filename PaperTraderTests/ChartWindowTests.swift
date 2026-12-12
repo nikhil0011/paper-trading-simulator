@@ -1,0 +1,69 @@
+import Foundation
+import Testing
+
+@testable import PaperTrader
+
+private func minute(_ number: Int) -> Date {
+    Date(timeIntervalSince1970: TimeInterval(number) * 60)
+}
+
+private func window(newest: Int) -> ChartWindow {
+    var window = ChartWindow(interval: .oneMinute)
+    window.update(newest: minute(newest))
+    return window
+}
+
+struct ChartWindowTests {
+    @Test func theNewestCandleIsAtTheRightEdge() {
+        let window = window(newest: 499)
+
+        #expect(window.start == minute(440))
+        #expect(window.isAtLatest)
+    }
+
+    @Test func aNewCandleMovesAChartThatShowsTheLatest() {
+        var window = window(newest: 499)
+
+        window.update(newest: minute(500))
+
+        #expect(window.start == minute(441))
+    }
+
+    @Test func aNewCandleDoesNotMoveAScrolledChart() {
+        var window = window(newest: 499)
+        window.start = minute(100)
+
+        window.update(newest: minute(500))
+
+        #expect(window.start == minute(100))
+        #expect(!window.isAtLatest)
+    }
+
+    @Test(arguments: [(1, 20), (40, 40), (1_000, 150)])
+    func zoomStopsAtTheLimits(asked: Int, shown: Int) {
+        var window = window(newest: 499)
+
+        window.zoom(to: asked)
+
+        #expect(window.count == shown)
+        #expect(window.isAtLatest)
+    }
+
+    @Test func zoomingAScrolledChartKeepsItsRightEdge() {
+        var window = window(newest: 499)
+        window.start = minute(100)
+
+        window.zoom(to: 30)
+
+        #expect(window.start == minute(130))
+    }
+
+    @Test func theLatestCandleCanBeShownAgain() {
+        var window = window(newest: 499)
+        window.start = minute(100)
+
+        window.showLatest()
+
+        #expect(window.isAtLatest)
+    }
+}

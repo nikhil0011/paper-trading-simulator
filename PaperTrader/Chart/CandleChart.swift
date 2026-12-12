@@ -4,10 +4,10 @@ import SwiftUI
 
 struct CandleChart: View {
     let candles: [Candle]
-    let interval: CandleInterval
+    @Binding var window: ChartWindow
 
     var body: some View {
-        Chart(candles, id: \.openTime) { candle in
+        Chart(window.nearby(candles), id: \.openTime) { candle in
             if candle.close >= candle.open {
                 hollowBody(candle)
             } else {
@@ -16,10 +16,16 @@ struct CandleChart: View {
         }
         .chartXScale(domain: timeRange)
         .chartYScale(domain: priceRange)
+        .chartScrollableAxes(.horizontal)
+        .chartXVisibleDomain(length: window.length)
+        .chartScrollPosition(x: $window.start)
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) {
+            AxisMarks(values: .stride(by: .minute, count: window.count / 4)) {
                 AxisGridLine()
-                AxisValueLabel(format: .dateTime.hour().minute())
+                AxisValueLabel(
+                    format: .dateTime.hour(.defaultDigits(amPM: .omitted)).minute(),
+                    collisionResolution: .greedy
+                )
             }
         }
         .chartYAxis {
@@ -39,22 +45,25 @@ struct CandleChart: View {
 
 extension CandleChart {
     private var halfBody: TimeInterval {
-        interval.seconds * 0.35
+        window.interval.seconds * 0.35
     }
 
     private var timeRange: ClosedRange<Date> {
         let first = candles.first?.openTime ?? .now
         let last = candles.last?.openTime ?? first
-        return first.addingTimeInterval(
-            -interval.seconds
+        let start = min(first, last.addingTimeInterval(-window.length))
+        return start.addingTimeInterval(
+            -window.interval.seconds
         )...last.addingTimeInterval(
-            interval.seconds
+            window.interval.seconds
         )
     }
 
+    // Fits the candles on screen, so scrolling and zooming rescale the prices.
     private var priceRange: ClosedRange<Double> {
-        let low = candles.map { plotted($0.low) }.min() ?? 0
-        let high = candles.map { plotted($0.high) }.max() ?? 0
+        let shown = window.visible(candles)
+        let low = shown.map { plotted($0.low) }.min() ?? 0
+        let high = shown.map { plotted($0.high) }.max() ?? 0
         let margin = max((high - low) * 0.05, 1)
         return (low - margin)...(high + margin)
     }
@@ -115,8 +124,14 @@ extension CandleChart {
 
 #if DEBUG
     #Preview {
-        CandleChart(candles: Candle.preview, interval: .standard)
+        @Previewable @State var window = ChartWindow(interval: .standard)
+        CandleChart(candles: Candle.preview, window: $window)
             .frame(height: 220)
             .padding(Spacing.xl)
+            .onAppear {
+                if let newest = Candle.preview.last {
+                    window.update(newest: newest.openTime)
+                }
+            }
     }
 #endif

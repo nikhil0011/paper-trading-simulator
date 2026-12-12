@@ -5,5 +5,6 @@ enum AppSymbol {
     static let connecting = "arrow.triangle.2.circlepath"
     static let disconnected = "wifi.slash"
     static let oldPrice = "clock"
+    static let latest = "arrow.right.to.line"
     static let success = "checkmark.circle"
 }
