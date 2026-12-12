@@ -9,21 +9,17 @@ actor CandleSync {
     private let output: AsyncStream<CandleSet>.Continuation
     private let loader: CandleLoader
     private let interval: CandleInterval
-    private let pauseBeforeRetry: @Sendable (Duration) async throws -> Void
+    private let sleep: Sleep
 
     init(
         loader: CandleLoader,
         interval: CandleInterval,
-        pauseBeforeRetry: @escaping @Sendable (Duration) async throws -> Void
+        sleep: @escaping Sleep
     ) {
         self.loader = loader
         self.interval = interval
-        self.pauseBeforeRetry = pauseBeforeRetry
-        // Each set is complete, so a slow reader only needs the newest.
-        (candles, output) = AsyncStream.makeStream(
-            of: CandleSet.self,
-            bufferingPolicy: .bufferingNewest(1)
-        )
+        self.sleep = sleep
+        (candles, output) = AsyncStream.newestOnly()
     }
 
     /// Queued behind the running load: REST would otherwise join this one to that older request.
@@ -56,7 +52,7 @@ extension CandleSync {
                 output.yield(set)
                 return
             }
-            try? await pauseBeforeRetry(Backoff.standard.delay(forFailures: failures))
+            try? await sleep(Backoff.standard.delay(forFailures: failures))
             failures += 1
         }
     }

@@ -17,7 +17,7 @@ private func feed(
         makeSocket: { await source.next() },
         backoff: backoff(),
         time: time,
-        pauseBeforeRetry: { await pauses.add($0) }
+        sleep: { await pauses.add($0) }
     )
 }
 

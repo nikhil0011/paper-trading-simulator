@@ -36,7 +36,7 @@ struct SocketFeedConnectionTests {
             makeSocket: { await source.next() },
             backoff: .standard,
             time: time,
-            pauseBeforeRetry: { _ in }
+            sleep: { _ in }
         )
         await socket.send("first")
         var events = feed.events().makeAsyncIterator()

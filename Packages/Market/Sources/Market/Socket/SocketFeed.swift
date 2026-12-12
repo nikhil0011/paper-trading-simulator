@@ -1,30 +1,30 @@
 import Foundation
 import Model
 
+public typealias SocketMaker = @Sendable () async -> any PriceSocket
+
 public actor SocketFeed {
     /// A connection that stayed up this long starts the backoff again.
     private static let stableAfter = Duration.seconds(30)
-    private let makeSocket: @Sendable () async -> any PriceSocket
+    private let makeSocket: SocketMaker
     private let backoff: Backoff
     private let time: any TimeProvider
-    private let pauseBeforeRetry: @Sendable (Duration) async throws -> Void
+    private let sleep: Sleep
     private let logger = makeLogger(category: "Market")
 
     init(
-        makeSocket: @escaping @Sendable () async -> any PriceSocket,
+        makeSocket: @escaping SocketMaker,
         backoff: Backoff,
         time: any TimeProvider = ContinuousTimeProvider(),
-        pauseBeforeRetry: @escaping @Sendable (Duration) async throws -> Void = {
-            try await Task.sleep(for: $0)
-        }
+        sleep: @escaping Sleep = taskSleep
     ) {
         self.makeSocket = makeSocket
         self.backoff = backoff
         self.time = time
-        self.pauseBeforeRetry = pauseBeforeRetry
+        self.sleep = sleep
     }
 
-    public init(makeSocket: @escaping @Sendable () async -> any PriceSocket) {
+    public init(makeSocket: @escaping SocketMaker) {
         self.init(makeSocket: makeSocket, backoff: .standard)
     }
 
@@ -85,7 +85,7 @@ extension SocketFeed {
             }
             output.yield(.state(.reconnecting(attempt: failures + 1)))
             do {
-                try await pauseBeforeRetry(backoff.delay(forFailures: failures))
+                try await sleep(backoff.delay(forFailures: failures))
             } catch {
                 return
             }

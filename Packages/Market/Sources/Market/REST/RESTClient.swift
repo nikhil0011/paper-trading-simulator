@@ -1,31 +1,32 @@
 import Foundation
 import Model
 
+private typealias LoadResult = Result<Data, RESTError>
+private typealias Load = Task<LoadResult, Never>
+
 /// Every REST call goes through this. Create one and share it: each instance only knows
 /// about its own loads.
 public actor RESTClient {
     // Read by tests, to know a second caller has joined before they answer the first.
     private(set) var sharedLoadCount = 0
-    private var loadsInProgress: [URL: Task<Result<Data, RESTError>, Never>] = [:]
+    private var loadsInProgress: [URL: Load] = [:]
     private let transport: any HTTPTransport
     private let retryPolicy: RetryPolicy
-    private let pauseBeforeRetry: @Sendable (Duration) async throws -> Void
+    private let sleep: Sleep
     private let logger = makeLogger(category: "Market")
 
     public init() {
-        self.init(transport: URLSessionTransport()) {
-            try await Task.sleep(for: $0)
-        }
+        self.init(transport: URLSessionTransport())
     }
 
     init(
         transport: any HTTPTransport,
         retryPolicy: RetryPolicy = .standard,
-        pauseBeforeRetry: @escaping @Sendable (Duration) async throws -> Void
+        sleep: @escaping Sleep = taskSleep
     ) {
         self.transport = transport
         self.retryPolicy = retryPolicy
-        self.pauseBeforeRetry = pauseBeforeRetry
+        self.sleep = sleep
     }
 
     public func data(from url: URL) async throws(RESTError) -> Data {
@@ -45,7 +46,7 @@ public actor RESTClient {
 }
 
 extension RESTClient {
-    private func loadWithRetries(_ url: URL) async -> Result<Data, RESTError> {
+    private func loadWithRetries(_ url: URL) async -> LoadResult {
         var retries = 0
         while true {
             do throws(RESTError) {
@@ -58,7 +59,7 @@ extension RESTClient {
                     return .failure(error)
                 }
                 do {
-                    try await pauseBeforeRetry(delay)
+                    try await sleep(delay)
                 } catch {
                     return .failure(.transport(.cancelled))
                 }

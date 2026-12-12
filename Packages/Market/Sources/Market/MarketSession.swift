@@ -24,9 +24,7 @@ public actor MarketSession: LiveMarket {
         candleFeed: SocketFeed,
         loader: CandleLoader,
         interval: CandleInterval,
-        pauseBeforeRetry: @escaping @Sendable (Duration) async throws -> Void = {
-            try await Task.sleep(for: $0)
-        }
+        sleep: @escaping Sleep = taskSleep
     ) {
         self.priceFeed = priceFeed
         self.candleFeed = candleFeed
@@ -36,7 +34,7 @@ public actor MarketSession: LiveMarket {
         let candleSync = CandleSync(
             loader: loader,
             interval: interval,
-            pauseBeforeRetry: pauseBeforeRetry
+            sleep: sleep
         )
         self.candleSync = candleSync
         candles = candleSync.candles

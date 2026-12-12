@@ -15,20 +15,15 @@ actor PriceTracker {
     private var staleTimer: Task<Void, Never>?
     private let output: AsyncStream<PriceState>.Continuation
     private let stalePriceRule: StalePriceRule
-    private let sleep: @Sendable (Duration) async throws -> Void
+    private let sleep: Sleep
 
     init(
         time: any TimeProvider = ContinuousTimeProvider(),
-        sleep: @escaping @Sendable (Duration) async throws -> Void = {
-            try await Task.sleep(for: $0)
-        }
+        sleep: @escaping Sleep = taskSleep
     ) {
         stalePriceRule = StalePriceRule(time: time)
         self.sleep = sleep
-        (states, output) = AsyncStream.makeStream(
-            of: PriceState.self,
-            bufferingPolicy: .bufferingNewest(1)
-        )
+        (states, output) = AsyncStream.newestOnly()
         output.yield(state)
     }
 
