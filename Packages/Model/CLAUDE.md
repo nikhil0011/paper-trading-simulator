@@ -4,7 +4,7 @@ Pure domain types. The bottom layer: it imports nothing else in this project.
 
 ## Owns
 - `Money` and `Currency`. One generic `Money`; `Currency` is a struct with a code and decimal places, with `Currency.usd` (2) and `Currency.btc` (8) as constants.
-- `Wallet` (`usdBalance` and `btcBalance`) and its starting value.
+- `Wallet` (`usdBalance` and `btcBalance`), its starting value and its total value at a price.
 - `TradeOrder`, `TradeResult`, `TradeRecord`, `TradeStatus`, `TradeSide` and `TradeError`.
 - `TimeProvider`, the monotonic time source that Engine and Market have injected.
 - `StalePriceRule`, the one limit on price age, shared by Engine and Market.

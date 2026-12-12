@@ -14,4 +14,8 @@ public struct Wallet: Equatable, Sendable {
         btcBalance = Money(btc, .btc)
         self.averageCost = btcBalance.amount > 0 ? averageCost : 0
     }
+
+    public func totalValue(at price: Decimal) -> Money {
+        Money(usdBalance.amount + btcBalance.amount * price, .usd)
+    }
 }
