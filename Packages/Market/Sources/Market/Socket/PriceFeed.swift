@@ -35,6 +35,13 @@ public actor PriceFeed {
         self.init(makeSocket: makeSocket, backoff: .standard)
     }
 
+    public static func candles(for symbol: Symbol, interval: CandleInterval) -> PriceFeed {
+        let url = ExchangeEndpoints.binance.candleStream(for: symbol, interval: interval)
+        return PriceFeed {
+            URLSessionPriceSocket(url: url)
+        }
+    }
+
     public func start() {
         guard running == nil else {
             return

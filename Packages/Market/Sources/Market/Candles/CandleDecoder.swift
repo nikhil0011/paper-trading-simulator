@@ -18,6 +18,31 @@ enum CandleDecoder {
         return candles
     }
 
+    static func liveCandle(
+        from data: Data,
+        symbol: Symbol,
+        interval: CandleInterval
+    ) throws(RESTError) -> Candle {
+        guard
+            let message = try? JSONDecoder().decode(Message.self, from: data),
+            message.event == StreamKind.candle.rawValue,
+            message.symbol == symbol.exchangeCode,
+            message.kline.interval == interval.exchangeCode
+        else {
+            throw .decoding
+        }
+        let kline = message.kline
+        let row = Row(
+            openTime: kline.openTime,
+            open: kline.open,
+            high: kline.high,
+            low: kline.low,
+            close: kline.close,
+            volume: kline.volume
+        )
+        return try candle(from: row, isForming: !kline.isClosed)
+    }
+
     private static func candle(from row: Row, isForming: Bool) throws(RESTError) -> Candle {
         let open = try amount(row.open)
         let high = try amount(row.high)
@@ -61,6 +86,22 @@ enum CandleDecoder {
         let close: String
         let volume: String
 
+        init(
+            openTime: Int64,
+            open: String,
+            high: String,
+            low: String,
+            close: String,
+            volume: String
+        ) {
+            self.openTime = openTime
+            self.open = open
+            self.high = high
+            self.low = low
+            self.close = close
+            self.volume = volume
+        }
+
         init(from decoder: any Decoder) throws {
             var fields = try decoder.unkeyedContainer()
             openTime = try fields.decode(Int64.self)
@@ -69,6 +110,40 @@ enum CandleDecoder {
             low = try fields.decode(String.self)
             close = try fields.decode(String.self)
             volume = try fields.decode(String.self)
+        }
+    }
+
+    private struct Message: Decodable {
+        let event: String
+        let symbol: String
+        let kline: Kline
+
+        enum CodingKeys: String, CodingKey {
+            case event = "e"
+            case symbol = "s"
+            case kline = "k"
+        }
+
+        struct Kline: Decodable {
+            let openTime: Int64
+            let interval: String
+            let open: String
+            let high: String
+            let low: String
+            let close: String
+            let volume: String
+            let isClosed: Bool
+
+            enum CodingKeys: String, CodingKey {
+                case openTime = "t"
+                case interval = "i"
+                case open = "o"
+                case high = "h"
+                case low = "l"
+                case close = "c"
+                case volume = "v"
+                case isClosed = "x"
+            }
         }
     }
 }

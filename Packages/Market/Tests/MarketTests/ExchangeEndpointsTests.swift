@@ -28,6 +28,12 @@ struct ExchangeEndpointsTests {
         #expect(url.absoluteString == "\(base)?symbol=BTCUSDT&interval=1h&limit=500")
     }
 
+    @Test func theCandleStreamAddressNamesThePairAndTheInterval() {
+        let url = ExchangeEndpoints.binance.candleStream(for: .btcUSD, interval: .oneMinute)
+
+        #expect(url.absoluteString == "wss://data-stream.binance.vision/ws/btcusdt@kline_1m")
+    }
+
     @Test(arguments: [(-5, 1), (0, 1), (1, 1), (999, 999), (1_000, 1_000), (5_000, 1_000)])
     func theCountStaysWithinWhatTheExchangeAccepts(asked: Int, sent: Int) {
         let url = ExchangeEndpoints.binance.candles(
@@ -40,7 +46,10 @@ struct ExchangeEndpointsTests {
     }
 
     @Test func anotherHostCanBeUsed() throws {
-        let local = ExchangeEndpoints(restBase: URL(string: "http://localhost:8080")!)
+        let local = ExchangeEndpoints(
+            restBase: URL(string: "http://localhost:8080")!,
+            streamBase: URL(string: "ws://localhost:8081")!
+        )
 
         let url = local.candles(for: .btcUSD, interval: .oneMinute, count: 10)
 

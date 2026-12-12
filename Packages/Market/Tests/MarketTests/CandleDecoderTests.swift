@@ -109,7 +109,10 @@ struct CandleServiceTests {
 
     @Test func itUsesTheEndpointsItWasGiven() async throws {
         let transport = FakeTransport([.status(200, body: "[]")])
-        let endpoints = ExchangeEndpoints(restBase: URL(string: "https://example.com")!)
+        let endpoints = ExchangeEndpoints(
+            restBase: URL(string: "https://example.com")!,
+            streamBase: URL(string: "wss://example.com")!
+        )
         let client = RESTClient(transport: transport) { _ in }
 
         _ = try await CandleService(client: client, endpoints: endpoints)

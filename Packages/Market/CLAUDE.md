@@ -21,6 +21,7 @@ REST candles and the live WebSocket price feed. It imports Model only.
 - Use `wss` with App Transport Security on. Never log payloads, balances or order details.
 - `RESTClient` joins a load already in flight before doing anything else, with no `await` between the check and the store. It only knows its own loads, so the app creates one and shares it.
 - `CandleLoader` keeps the last good candles in memory per symbol and interval, newest 500. A failed load reports the error and never clears them. Every address is built in `ExchangeEndpoints`, and every exchange spelling lives in Market.
+- One `CandleLoader`, shared by the app: it owns the candle list for both REST and live. Raw candle messages are never dropped, or a closing candle is lost; only the published list is newest-only.
 - If the live source is unreachable, fall back to a clearly labelled mock feed.
 
 ## Testing
