@@ -13,6 +13,7 @@
 		343185309FD30AC47A7B5154 /* CLAUDE.md in Resources */ = {isa = PBXBuildFile; fileRef = B670D1944B0A18EDD5890021 /* CLAUDE.md */; };
 		4C23B2F694FEDE989B7CCCC9 /* ContainerIsolationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */; };
 		5D39B747E85CEEF742575F0D /* Engine in Frameworks */ = {isa = PBXBuildFile; productRef = 0F68D77C79E2BA4A47FADDCB /* Engine */; };
+		5E611966B6A7154B4E033498 /* TradingRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDD9823DF1AC5354FB4F4E9C /* TradingRepository.swift */; };
 		69CDA7578C2369D549A3762E /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = DBADED0D8109BDBF46BDA287 /* Colors.xcassets */; };
 		9E195BE73537AF2B07E27AD6 /* Container+Services.swift in Sources */ = {isa = PBXBuildFile; fileRef = E72189A717678D1621C5DB7A /* Container+Services.swift */; };
 		B2B8D098E3454466C505E12A /* Factory in Frameworks */ = {isa = PBXBuildFile; productRef = 9E45A7EAFD6F865B4A1E1FBD /* Factory */; };
@@ -20,6 +21,7 @@
 		B35AF923E2A3327E0BAEBFE1 /* Market in Frameworks */ = {isa = PBXBuildFile; productRef = EEDE6CBCCE37030A7DBC7058 /* Market */; };
 		B6ABA2E293551A0753E3B6FF /* Model in Frameworks */ = {isa = PBXBuildFile; productRef = F84AC57C627385AB617999DD /* Model */; };
 		C62DDD6906D52213C099CC06 /* ThemePreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24679F2C81D8E8C30292182B /* ThemePreview.swift */; };
+		C7998926EC2DF4299D89AE34 /* TradingRepositoryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A803AE044C5AB1867355223 /* TradingRepositoryTests.swift */; };
 		D6D2AD5ACF38D35CCB6604C6 /* PaperTraderApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */; };
 /* End PBXBuildFile section */
 
@@ -37,11 +39,13 @@
 		13E5408215DACE822E007398 /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Engine; path = Packages/Engine; sourceTree = SOURCE_ROOT; };
 		16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperTraderApp.swift; sourceTree = "<group>"; };
 		24679F2C81D8E8C30292182B /* ThemePreview.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePreview.swift; sourceTree = "<group>"; };
+		2A803AE044C5AB1867355223 /* TradingRepositoryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradingRepositoryTests.swift; sourceTree = "<group>"; };
 		33D83FA0F7FAD69DACCE6152 /* PriceFeedDebugView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceFeedDebugView.swift; sourceTree = "<group>"; };
 		6E1020B5159C794584768900 /* PaperTrader.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PaperTrader.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContainerIsolationTests.swift; sourceTree = "<group>"; };
 		ACDCBA78BB5137749E80B095 /* PaperTraderTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PaperTraderTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B670D1944B0A18EDD5890021 /* CLAUDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = CLAUDE.md; sourceTree = "<group>"; };
+		CDD9823DF1AC5354FB4F4E9C /* TradingRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TradingRepository.swift; sourceTree = "<group>"; };
 		D4F3E149511C936A306D29F3 /* Spacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Spacing.swift; sourceTree = "<group>"; };
 		DBADED0D8109BDBF46BDA287 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		E72189A717678D1621C5DB7A /* Container+Services.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Container+Services.swift"; sourceTree = "<group>"; };
@@ -86,6 +90,7 @@
 			isa = PBXGroup;
 			children = (
 				A137C8F3293B6EED5DC7B9A7 /* ContainerIsolationTests.swift */,
+				2A803AE044C5AB1867355223 /* TradingRepositoryTests.swift */,
 			);
 			path = PaperTraderTests;
 			sourceTree = "<group>";
@@ -117,6 +122,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		649377177209669B3E5443CC /* Data */ = {
+			isa = PBXGroup;
+			children = (
+				CDD9823DF1AC5354FB4F4E9C /* TradingRepository.swift */,
+			);
+			path = Data;
+			sourceTree = "<group>";
+		};
 		6E92408E06F3D12D333BE1BF /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -133,6 +146,7 @@
 			children = (
 				B670D1944B0A18EDD5890021 /* CLAUDE.md */,
 				16C0CB95A7E549499DD95DBA /* PaperTraderApp.swift */,
+				649377177209669B3E5443CC /* Data */,
 				01475D51AAA5DC580B835002 /* Debug */,
 				27685F4F4DE74293FCD71D46 /* Dependencies */,
 				A168BEC818D495E3AD5E662A /* Theme */,
@@ -259,6 +273,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4C23B2F694FEDE989B7CCCC9 /* ContainerIsolationTests.swift in Sources */,
+				C7998926EC2DF4299D89AE34 /* TradingRepositoryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -271,6 +286,7 @@
 				2E77EFA8516D865FC63EC088 /* PriceFeedDebugView.swift in Sources */,
 				10CC9E0DA23515926765A3F3 /* Spacing.swift in Sources */,
 				C62DDD6906D52213C099CC06 /* ThemePreview.swift in Sources */,
+				5E611966B6A7154B4E033498 /* TradingRepository.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
