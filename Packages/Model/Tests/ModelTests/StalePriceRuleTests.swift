@@ -30,13 +30,13 @@ struct StalePriceRuleTests {
         #expect(!rule.isStale(PriceSnapshot(price: 100, receivedAt: received)))
     }
 
-    @Test(arguments: [(2, 3), (5, 0), (9, 0)])
-    func timeLeftCountsDownToZero(age: Int, left: Int) {
+    @Test(arguments: [(2, 3001), (5, 1), (9, 0)])
+    func theWaitEndsJustAfterThePriceTurnsStale(age: Int, milliseconds: Int) {
         let received = ContinuousClock.now
         let rule = StalePriceRule(time: FixedTime(now: received.advanced(by: .seconds(age))))
 
-        let remaining = rule.timeLeft(for: PriceSnapshot(price: 100, receivedAt: received))
+        let wait = rule.timeUntilStale(for: PriceSnapshot(price: 100, receivedAt: received))
 
-        #expect(remaining == .seconds(left))
+        #expect(wait == .milliseconds(milliseconds))
     }
 }

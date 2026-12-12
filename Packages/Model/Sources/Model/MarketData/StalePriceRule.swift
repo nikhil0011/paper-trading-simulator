@@ -1,4 +1,5 @@
 public struct StalePriceRule: Sendable {
+    private static let smallestStep = Duration.milliseconds(1)
     private let time: any TimeProvider
     private let maximumAge: Duration
 
@@ -11,7 +12,10 @@ public struct StalePriceRule: Sendable {
         snapshot.receivedAt.duration(to: time.now) > maximumAge
     }
 
-    public func timeLeft(for snapshot: PriceSnapshot) -> Duration {
-        max(maximumAge - snapshot.receivedAt.duration(to: time.now), .zero)
+    public func timeUntilStale(for snapshot: PriceSnapshot) -> Duration {
+        guard !isStale(snapshot) else {
+            return .zero
+        }
+        return maximumAge - snapshot.receivedAt.duration(to: time.now) + Self.smallestStep
     }
 }

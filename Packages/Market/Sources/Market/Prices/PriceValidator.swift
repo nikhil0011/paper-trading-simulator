@@ -2,47 +2,45 @@ import Foundation
 import Model
 
 struct PriceValidator: Sendable {
-    static let maximumJump = Decimal(string: "0.10", locale: Locale(identifier: "en_US_POSIX"))!
-    private var lastAccepted: Decimal?
-    private let logger = makeLogger(category: "Market")
+    private var lastPrice: Decimal?
 
-    mutating func validate(
-        _ data: Data,
-        receivedAt: ContinuousClock.Instant
-    ) throws(PriceRejection) -> PriceTick {
-        do {
-            let price = try accept(data)
-            lastAccepted = price
-            return PriceTick(symbol: .btcUSD, price: price, receivedAt: receivedAt)
-        } catch {
-            logger.debug("price dropped: \(String(describing: error), privacy: .public)")
-            throw error
-        }
-    }
-
-    private func accept(_ data: Data) throws(PriceRejection) -> Decimal {
+    mutating func price(from data: Data) throws(Rejection) -> Decimal {
         guard
-            let message = try? JSONDecoder().decode(TradeMessage.self, from: data),
-            message.event == StreamKind.trade.rawValue
+            let trade = try? JSONDecoder().decode(TradeMessage.self, from: data),
+            trade.event == StreamKind.trade.rawValue
         else {
             throw .structure
         }
-        guard
-            message.price.wholeMatch(of: /[0-9]+(\.[0-9]+)?/) != nil,
-            let price = Decimal(string: message.price, locale: Locale(identifier: "en_US_POSIX"))
-        else {
+        guard let price = ExchangeNumber.decimal(from: trade.price) else {
             throw .number
         }
         guard
             price > 0,
-            message.symbol == Symbol.btcUSD.exchangeCode
+            trade.symbol == Symbol.btcUSD.exchangeCode
         else {
             throw .sanity
         }
-        if let last = lastAccepted, abs(price - last) / last > Self.maximumJump {
+        if let lastPrice, abs(price - lastPrice) / lastPrice > Limit.largestJump {
             throw .jump
         }
+        lastPrice = price
         return price
+    }
+
+    mutating func forgetLastPrice() {
+        lastPrice = nil
+    }
+
+    enum Rejection: Error, Equatable, Sendable {
+        case structure
+        case number
+        case sanity
+        case jump
+    }
+
+    private enum Limit {
+        /// 10% of the last accepted price.
+        static let largestJump = Decimal(sign: .plus, exponent: -1, significand: 1)
     }
 
     private struct TradeMessage: Decodable {
@@ -55,12 +53,5 @@ struct PriceValidator: Sendable {
             case symbol = "s"
             case price = "p"
         }
-    }
-
-    enum PriceRejection: Error, Equatable, Sendable {
-        case structure
-        case number
-        case sanity
-        case jump
     }
 }

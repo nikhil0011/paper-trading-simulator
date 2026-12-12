@@ -21,9 +21,9 @@ private func decimal(_ text: String) -> Decimal {
 private func rejection(
     of data: Data,
     in validator: inout PriceValidator
-) -> PriceValidator.PriceRejection? {
+) -> PriceValidator.Rejection? {
     do {
-        _ = try validator.validate(data, receivedAt: .now)
+        _ = try validator.price(from: data)
         return nil
     } catch {
         return error
@@ -31,15 +31,10 @@ private func rejection(
 }
 
 struct PriceValidatorTests {
-    @Test func aTradeMessageBecomesATickWithAnExactPrice() throws {
+    @Test func aTradeMessageGivesItsExactPrice() throws {
         var validator = PriceValidator()
-        let received = ContinuousClock.now
 
-        let tick = try validator.validate(trade(), receivedAt: received)
-
-        #expect(
-            tick == PriceTick(symbol: .btcUSD, price: decimal("47532.85"), receivedAt: received)
-        )
+        #expect(try validator.price(from: trade()) == decimal("47532.85"))
     }
 
     @Test func aMessageThatIsNotJSONIsRejectedAsStructure() {
@@ -90,35 +85,35 @@ struct PriceValidatorTests {
     @Test func theFirstPriceIsAcceptedWithoutAJumpCheck() throws {
         var validator = PriceValidator()
 
-        let tick = try validator.validate(trade(price: "\"1.00\""), receivedAt: .now)
+        let tick = try validator.price(from: trade(price: "\"1.00\""))
 
-        #expect(tick.price == 1)
+        #expect(tick == 1)
     }
 
     @Test func aPriceThatJumpsMoreThanTheLimitIsRejectedAndTheLastGoodPriceStays() throws {
         var validator = PriceValidator()
-        _ = try validator.validate(trade(price: "\"50000\""), receivedAt: .now)
+        _ = try validator.price(from: trade(price: "\"50000\""))
 
         #expect(rejection(of: trade(price: "\"5000\""), in: &validator) == .jump)
-        let next = try validator.validate(trade(price: "\"50010\""), receivedAt: .now)
+        let next = try validator.price(from: trade(price: "\"50010\""))
 
-        #expect(next.price == 50010)
+        #expect(next == 50010)
     }
 
     @Test func aMoveOfExactlyTheLimitIsAccepted() throws {
         var validator = PriceValidator()
-        _ = try validator.validate(trade(price: "\"50000\""), receivedAt: .now)
+        _ = try validator.price(from: trade(price: "\"50000\""))
 
-        let up = try validator.validate(trade(price: "\"55000\""), receivedAt: .now)
-        let down = try validator.validate(trade(price: "\"49500\""), receivedAt: .now)
+        let up = try validator.price(from: trade(price: "\"55000\""))
+        let down = try validator.price(from: trade(price: "\"49500\""))
 
-        #expect(up.price == 55000)
-        #expect(down.price == 49500)
+        #expect(up == 55000)
+        #expect(down == 49500)
     }
 
     @Test func aMoveJustPastTheLimitIsRejectedInBothDirections() throws {
         var validator = PriceValidator()
-        _ = try validator.validate(trade(price: "\"50000\""), receivedAt: .now)
+        _ = try validator.price(from: trade(price: "\"50000\""))
 
         #expect(rejection(of: trade(price: "\"55000.01\""), in: &validator) == .jump)
         #expect(rejection(of: trade(price: "\"44999.99\""), in: &validator) == .jump)
@@ -126,11 +121,11 @@ struct PriceValidatorTests {
 
     @Test func aRejectedMessageDoesNotMoveTheJumpReference() throws {
         var validator = PriceValidator()
-        _ = try validator.validate(trade(price: "\"50000\""), receivedAt: .now)
+        _ = try validator.price(from: trade(price: "\"50000\""))
         _ = rejection(of: trade(symbol: "ETHUSDT", price: "\"3000\""), in: &validator)
 
-        let next = try validator.validate(trade(price: "\"50100\""), receivedAt: .now)
+        let next = try validator.price(from: trade(price: "\"50100\""))
 
-        #expect(next.price == 50100)
+        #expect(next == 50100)
     }
 }

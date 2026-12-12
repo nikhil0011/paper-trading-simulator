@@ -60,10 +60,12 @@ public actor MarketSession: LiveMarket {
     }
 
     public func pause() async {
-        feedListeningTasks.forEach { $0.cancel() }
+        feedListeningTasks.forEach {
+            $0.cancel()
+        }
         feedListeningTasks = []
         await candleSync.stopRetrying()
-        await tracker.connectionLost()
+        await tracker.markDisconnected()
     }
 
     public func priceForTrade() async -> PriceSnapshot? {
@@ -77,7 +79,7 @@ public actor MarketSession: LiveMarket {
             }
             switch event {
             case .state(.reconnecting):
-                await tracker.connectionLost()
+                await tracker.markDisconnected()
             case .state:
                 break
             case .message(let message):

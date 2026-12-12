@@ -56,8 +56,7 @@ struct PriceTrackerTests {
         var states = tracker.states.makeAsyncIterator()
 
         #expect(await states.next() == .noPrice)
-        #expect(await tracker.latest == nil)
-        #expect(await tracker.isStale)
+        #expect(await tracker.freshPrice() == nil)
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -94,8 +93,8 @@ struct PriceTrackerTests {
 
         await tracker.receive(arrived)
 
-        #expect(await tracker.latest == PriceSnapshot(price: 50000, receivedAt: arrival))
-        #expect(await !tracker.isStale)
+        let expected = PriceSnapshot(price: 50000, receivedAt: arrival)
+        #expect(await tracker.freshPrice() == expected)
     }
 
     @Test func aRejectedMessageIsCountedAndTheLastPriceStays() async {
@@ -105,8 +104,8 @@ struct PriceTrackerTests {
         await tracker.receive(message(trade(price: "5"), at: time))
         await tracker.receive(message(Data("hello".utf8), at: time))
 
-        #expect(await tracker.droppedCount == 2)
-        #expect(await tracker.latest?.price == 50000)
+        #expect(await tracker.rejectedCount == 2)
+        #expect(await tracker.freshPrice()?.price == 50000)
     }
 
     @Test func aRejectedMessageDoesNotMakeAnOldPriceFresh() async {
@@ -116,7 +115,7 @@ struct PriceTrackerTests {
 
         await tracker.receive(message(Data("hello".utf8), at: time))
 
-        #expect(await tracker.isStale)
+        #expect(await tracker.freshPrice() == nil)
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -149,19 +148,17 @@ struct PriceTrackerTests {
         #expect(await states.next() == .stale(last))
     }
 
-    @Test func aNewerPriceExtendsTheWait() async {
+    @Test func aNewerPriceRestartsTheStaleTimer() async {
         let tracker = makeTracker(time, alarm)
         var waits = alarm.waits.makeAsyncIterator()
         await tracker.receive(message(trade(), at: time))
         _ = await waits.next()
         time.advance(by: .seconds(3))
         await tracker.receive(message(trade(), at: time))
+        #expect(await waits.next() == .milliseconds(5001))
         time.advance(by: .seconds(3))
 
-        await alarm.ring()
-
-        #expect(await waits.next() == .milliseconds(2001))
-        #expect(await !tracker.isStale)
+        #expect(await tracker.freshPrice() != nil)
     }
 
     @Test(.timeLimit(.minutes(1)))
@@ -191,17 +188,16 @@ struct PriceTrackerTests {
         await tracker.receive(message(trade(), at: time))
         _ = await states.next()
 
-        await tracker.connectionLost()
+        await tracker.markDisconnected()
 
         #expect(await states.next() == .stale(snapshot(50000, at: time)))
-        #expect(await tracker.isStale)
         #expect(await tracker.freshPrice() == nil)
     }
 
     @Test func aBigMoveWhileDisconnectedIsAccepted() async {
         let tracker = makeTracker(time, alarm)
         await tracker.receive(message(trade(), at: time))
-        await tracker.connectionLost()
+        await tracker.markDisconnected()
 
         await tracker.receive(message(trade(price: "60000"), at: time))
 

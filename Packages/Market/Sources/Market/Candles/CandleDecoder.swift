@@ -68,10 +68,7 @@ enum CandleDecoder {
     }
 
     private static func amount(_ text: String) throws(RESTError) -> Decimal {
-        guard
-            text.wholeMatch(of: /[0-9]+(\.[0-9]+)?/) != nil,
-            let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX"))
-        else {
+        guard let value = ExchangeNumber.decimal(from: text) else {
             throw .decoding
         }
         return value
