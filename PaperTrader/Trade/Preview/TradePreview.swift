@@ -105,7 +105,7 @@
         }
 
         func candles() -> AsyncStream<CandleSet> {
-            AsyncStream { $0.finish() }
+            only(CandleSet(candles: Candle.preview, interval: .standard))
         }
 
         func resume() {}

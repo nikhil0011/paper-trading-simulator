@@ -22,7 +22,8 @@ enum CandleMerge {
 }
 
 extension CandleInterval {
-    fileprivate var seconds: TimeInterval {
+    /// How long one candle lasts.
+    public var seconds: TimeInterval {
         switch self {
         case .oneMinute: 60
         case .fiveMinutes: 5 * 60

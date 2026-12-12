@@ -12,6 +12,7 @@ struct TradeContentView: View {
                 isOld: model.priceState.isOld,
                 connection: model.connection
             )
+            ChartView()
             BalanceCard(wallet: wallet, portfolioValue: model.portfolioValue)
             OrderForm(model: model)
         }
