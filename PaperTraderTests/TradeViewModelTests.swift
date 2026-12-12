@@ -10,10 +10,13 @@ import Testing
 private struct CannotOpen: Error {}
 
 private actor StubTrading: TradingRepository {
+    private(set) var amounts: [Decimal] = []
     private var wallets: [Result<Wallet, CannotOpen>]
+    private let status: TradeStatus?
 
-    init(_ wallets: [Result<Wallet, CannotOpen>]) {
+    init(_ wallets: [Result<Wallet, CannotOpen>], status: TradeStatus? = nil) {
         self.wallets = wallets
+        self.status = status
     }
 
     func wallet() throws -> Wallet {
@@ -29,8 +32,23 @@ private actor StubTrading: TradingRepository {
         side: TradeSide,
         amount: Decimal,
         shownPrice: Decimal?
-    ) throws -> TradeRecord {
-        throw CannotOpen()
+    ) async throws -> TradeRecord {
+        amounts.append(amount)
+        await Task.yield()
+        guard let status else {
+            throw CannotOpen()
+        }
+        return TradeRecord(
+            id: id,
+            number: amounts.count,
+            side: side,
+            status: status,
+            btcAmount: nil,
+            usdAmount: nil,
+            price: shownPrice,
+            realisedProfit: nil,
+            executedAt: Date()
+        )
     }
 
     func reset() {}
@@ -80,7 +98,7 @@ private func viewModel(
     Container.shared.marketRepository.register {
         StubMarket(states: prices, connectionStates: connections)
     }
-    return TradeViewModel(priceRefreshInterval: .zero)
+    return TradeViewModel(priceRefreshInterval: .zero, loaderDuration: .zero)
 }
 
 @MainActor
@@ -177,4 +195,69 @@ struct TradeViewModelTests {
 
         #expect(model.amountText.isEmpty)
     }
+    @Test func theButtonSaysWhyItIsDisabled() async {
+        let model = viewModel(prices: [.fresh(snapshot)])
+        await model.onAction(.load)
+        #expect(model.blockedReason == .emptyAmount)
+
+        model.amountText = "100"
+        #expect(model.blockedReason == .refused(.noPrice))
+
+        await model.onAction(.watchPrice)
+        #expect(model.blockedReason == nil)
+
+        model.amountText = "20000"
+        #expect(model.blockedReason == .refused(.insufficientUSD))
+    }
+
+    @Test func aFilledTradeClearsTheAmount() async {
+        let trading = StubTrading([.success(.starting), .success(.starting)], status: .filled)
+        let model = await readyToBuy(trading)
+
+        await model.onAction(.submit)
+
+        #expect(model.amountText.isEmpty)
+        #expect(model.tradeFailure == nil)
+        #expect(model.successMessage == TradeText.bought)
+
+        await model.onAction(.dismissSuccess)
+        #expect(model.successMessage == nil)
+    }
+
+    @Test func aRefusedTradeSaysWhyAndKeepsTheAmount() async {
+        let trading = StubTrading(
+            [.success(.starting), .success(.starting)],
+            status: .refused(.stalePrice)
+        )
+        let model = await readyToBuy(trading)
+
+        await model.onAction(.submit)
+
+        #expect(model.amountText == "100")
+        #expect(model.successMessage == nil)
+        #expect(model.tradeFailure == TradeError.stalePrice.message)
+    }
+
+    @Test func aSecondTapWhileTradingDoesNotTradeAgain() async {
+        let trading = StubTrading([.success(.starting), .success(.starting)], status: .filled)
+        let model = await readyToBuy(trading)
+
+        async let first: Void = model.onAction(.submit)
+        async let second: Void = model.onAction(.submit)
+        _ = await (first, second)
+
+        #expect(await trading.amounts == [100])
+    }
+}
+
+@MainActor
+private func readyToBuy(_ trading: StubTrading) async -> TradeViewModel {
+    let snapshot = PriceSnapshot(price: 50_000, receivedAt: .now)
+    Container.shared.tradingRepository.register { trading }
+    Container.shared.marketRepository.register { StubMarket(states: [.fresh(snapshot)]) }
+    let model = TradeViewModel(priceRefreshInterval: .zero, loaderDuration: .zero)
+    await model.onAction(.load)
+    await model.onAction(.watchPrice)
+    model.amountText = "100"
+    return model
 }

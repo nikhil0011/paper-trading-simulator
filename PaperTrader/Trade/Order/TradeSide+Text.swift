@@ -9,6 +9,20 @@ extension TradeSide {
         }
     }
 
+    var submitTitle: LocalizedStringResource {
+        switch self {
+        case .buy: TradeText.buyBitcoin
+        case .sell: TradeText.sellBitcoin
+        }
+    }
+
+    var successMessage: LocalizedStringResource {
+        switch self {
+        case .buy: TradeText.bought
+        case .sell: TradeText.sold
+        }
+    }
+
     var amountLabel: LocalizedStringResource {
         switch self {
         case .buy: TradeText.amountInUSD

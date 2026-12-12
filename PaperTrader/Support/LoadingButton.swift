@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct LoadingButton: View {
+    @Environment(\.isEnabled) private var isEnabled
     private let title: LocalizedStringResource
     private let isLoading: Bool
     private let action: () async -> Void
@@ -16,14 +17,17 @@ struct LoadingButton: View {
         } label: {
             if isLoading {
                 ProgressView()
-                    .tint(.white)
+                    .tint(Color(.cardBackground))
             } else {
                 Text(title)
+                    .font(.appButton)
+                    .foregroundStyle(Color(isEnabled ? .cardBackground : .textSecondary))
                     .frame(maxWidth: .infinity)
             }
         }
         .buttonStyle(.borderedProminent)
-        .buttonBorderShape(isLoading ? .circle : .capsule)
+        .buttonBorderShape(isLoading ? .circle : .roundedRectangle(radius: Radius.control))
+        .tint(Color(.buttonPrimary))
         .controlSize(.large)
         .allowsHitTesting(!isLoading)
         .animation(.default, value: isLoading)

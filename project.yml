@@ -25,6 +25,13 @@ targets:
     type: application
     platform: iOS
     sources: [PaperTrader]
+    info:
+      path: PaperTrader/Info.plist
+      properties:
+        UIAppFonts:
+          - Montserrat-Regular.ttf
+          - Montserrat-Medium.ttf
+          - Montserrat-SemiBold.ttf
     dependencies:
       - package: Model
       - package: Engine
