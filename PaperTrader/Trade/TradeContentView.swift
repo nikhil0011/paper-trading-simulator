@@ -8,8 +8,8 @@ struct TradeContentView: View {
     var body: some View {
         VStack(spacing: Spacing.xxxl) {
             PriceHeader(
-                price: model.shownPrice,
-                isOld: model.isPriceOld,
+                price: model.priceState.shownPrice,
+                isOld: model.priceState.isOld,
                 connection: model.connection
             )
             BalanceCard(wallet: wallet, portfolioValue: model.portfolioValue)

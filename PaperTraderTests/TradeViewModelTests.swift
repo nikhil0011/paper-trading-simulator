@@ -128,8 +128,8 @@ struct TradeViewModelTests {
 
         await model.onAction(.watchPrice)
 
-        #expect(model.shownPrice == 50_000)
-        #expect(!model.isPriceOld)
+        #expect(model.priceState.shownPrice == 50_000)
+        #expect(!model.priceState.isOld)
     }
 
     @Test func anOldPriceIsShownAndMarkedAsOld() async {
@@ -137,8 +137,8 @@ struct TradeViewModelTests {
 
         await model.onAction(.watchPrice)
 
-        #expect(model.shownPrice == 50_000)
-        #expect(model.isPriceOld)
+        #expect(model.priceState.shownPrice == 50_000)
+        #expect(model.priceState.isOld)
     }
 
     @Test func theConnectionStateIsShown() async {
@@ -167,46 +167,18 @@ struct TradeViewModelTests {
 
         #expect(model.portfolioValue == nil)
     }
-    @Test func theAmountIsReadForTheRegion() {
-        let model = TradeViewModel(locale: Locale(identifier: "de_DE"))
-
-        model.amountText = "1.234,5"
-
-        #expect(model.amount == Decimal(string: "1234.5"))
-        #expect(model.amountError == nil)
-    }
-
-    @Test func theSideDecidesHowManyDecimalPlacesAreAllowed() {
-        let model = TradeViewModel(locale: Locale(identifier: "en_US"))
-
-        model.amountText = "0.001"
-        #expect(model.amountError == .tooManyDecimalPlaces)
-
-        model.side = .sell
-        model.amountText = "0.001"
-        #expect(model.amountError == nil)
-    }
-
-    @Test func changingTheSideClearsTheAmount() {
-        let model = TradeViewModel()
-        model.amountText = "100"
-
-        model.side = .sell
-
-        #expect(model.amountText.isEmpty)
-    }
     @Test func theButtonSaysWhyItIsDisabled() async {
         let model = viewModel(prices: [.fresh(snapshot)])
         await model.onAction(.load)
         #expect(model.blockedReason == .emptyAmount)
 
-        model.amountText = "100"
+        model.draft.amountText = "100"
         #expect(model.blockedReason == .refused(.noPrice))
 
         await model.onAction(.watchPrice)
         #expect(model.blockedReason == nil)
 
-        model.amountText = "20000"
+        model.draft.amountText = "20000"
         #expect(model.blockedReason == .refused(.insufficientUSD))
     }
 
@@ -216,7 +188,7 @@ struct TradeViewModelTests {
 
         await model.onAction(.submit)
 
-        #expect(model.amountText.isEmpty)
+        #expect(model.draft.amountText.isEmpty)
         #expect(model.tradeFailure == nil)
         #expect(model.successMessage == TradeText.bought)
 
@@ -233,7 +205,7 @@ struct TradeViewModelTests {
 
         await model.onAction(.submit)
 
-        #expect(model.amountText == "100")
+        #expect(model.draft.amountText == "100")
         #expect(model.successMessage == nil)
         #expect(model.tradeFailure == TradeError.stalePrice.message)
     }
@@ -258,6 +230,6 @@ private func readyToBuy(_ trading: StubTrading) async -> TradeViewModel {
     let model = TradeViewModel(priceRefreshInterval: .zero, loaderDuration: .zero)
     await model.onAction(.load)
     await model.onAction(.watchPrice)
-    model.amountText = "100"
+    model.draft.amountText = "100"
     return model
 }

@@ -7,11 +7,15 @@ struct OrderForm: View {
 
     var body: some View {
         VStack(spacing: Spacing.xl) {
-            SidePicker(side: $model.side)
+            SidePicker(side: $model.draft.side)
                 .disabled(model.isSubmitting)
-            AmountField(side: model.side, text: $model.amountText, isFocused: $isAmountFocused)
-                .disabled(model.isSubmitting)
-            LoadingButton(model.side.submitTitle, isLoading: model.isSubmitting) {
+            AmountField(
+                side: model.draft.side,
+                text: $model.draft.amountText,
+                isFocused: $isAmountFocused
+            )
+            .disabled(model.isSubmitting)
+            LoadingButton(model.draft.side.submitTitle, isLoading: model.isSubmitting) {
                 isAmountFocused = false
                 await model.onAction(.submit)
             }

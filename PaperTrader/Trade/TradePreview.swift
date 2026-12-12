@@ -19,7 +19,7 @@
                     await model.onAction(.load)
                     await model.onAction(.watchConnection)
                     await model.onAction(.watchPrice)
-                    model.amountText = amount
+                    model.draft.amountText = amount
                     if submits {
                         await model.onAction(.submit)
                     }

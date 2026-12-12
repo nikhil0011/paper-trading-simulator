@@ -9,17 +9,11 @@ import Observation
 final class TradeViewModel {
     @ObservationIgnored @Injected(\.tradingRepository) private var trading
     @ObservationIgnored @Injected(\.marketRepository) private var market
-    var side = TradeSide.buy {
+    var draft: OrderDraft {
         didSet {
-            // A number of dollars must not turn into the same number of bitcoin.
-            if side != oldValue {
-                amountText = ""
+            if draft != oldValue {
+                tradeFailure = nil
             }
-        }
-    }
-    var amountText = "" {
-        didSet {
-            tradeFailure = nil
         }
     }
     private(set) var viewState = ViewState<Wallet>.loading
@@ -30,71 +24,25 @@ final class TradeViewModel {
     private(set) var successMessage: LocalizedStringResource?
     private let priceRefreshInterval: Duration
     private let loaderDuration: Duration
-    private let locale: Locale
 
-    var shownPrice: Decimal? {
-        switch priceState {
-        case .noPrice: nil
-        case .fresh(let snapshot), .stale(let snapshot): snapshot.price
-        }
-    }
-    var isPriceOld: Bool {
-        if case .stale = priceState {
-            true
-        } else {
-            false
-        }
-    }
     var portfolioValue: Money? {
         guard
-            case .success(let wallet) = viewState,
-            let shownPrice
+            let wallet,
+            let shownPrice = priceState.shownPrice
         else {
             return nil
         }
         return wallet.totalValue(at: shownPrice)
     }
 
-    var amount: Decimal? {
-        try? parsedAmount.get()
+    var blockedReason: BlockedReason? {
+        draft.blockedReason(price: priceState, wallet: wallet)
     }
-    var amountError: AmountError? {
-        if case .failure(let error) = parsedAmount {
-            error
+    private var wallet: Wallet? {
+        if case .success(let wallet) = viewState {
+            wallet
         } else {
             nil
-        }
-    }
-    var blockedReason: BlockedReason? {
-        if let amountError {
-            return .invalidAmount(amountError)
-        }
-        guard let amount else {
-            return .emptyAmount
-        }
-        guard amount > 0 else {
-            return .refused(.amountNotPositive)
-        }
-        guard case .fresh = priceState else {
-            return .refused(isPriceOld ? .stalePrice : .noPrice)
-        }
-        guard case .success(let wallet) = viewState else {
-            return nil
-        }
-        switch side {
-        case .buy:
-            return amount > wallet.usdBalance.amount ? .refused(.insufficientUSD) : nil
-        case .sell:
-            return amount > wallet.btcBalance.amount ? .refused(.insufficientBTC) : nil
-        }
-    }
-    private var parsedAmount: Result<Decimal?, AmountError> {
-        Result { () throws(AmountError) in
-            try AmountParser.amount(
-                from: amountText,
-                decimalPlaces: side.amountCurrency.decimalPlaces,
-                locale: locale
-            )
         }
     }
 
@@ -105,7 +53,7 @@ final class TradeViewModel {
     ) {
         self.priceRefreshInterval = priceRefreshInterval
         self.loaderDuration = loaderDuration
-        self.locale = locale
+        draft = OrderDraft(locale: locale)
     }
 
     func onAction(_ action: Action) async {
@@ -146,7 +94,7 @@ extension TradeViewModel {
         guard
             !isSubmitting,
             blockedReason == nil,
-            let amount
+            let amount = draft.amount
         else {
             return
         }
@@ -158,17 +106,17 @@ extension TradeViewModel {
         do {
             let record = try await trading.trade(
                 id: UUID(),
-                side: side,
+                side: draft.side,
                 amount: amount,
-                shownPrice: shownPrice
+                shownPrice: priceState.shownPrice
             )
             // MARK: A fake wait, after the trade, so that the loader is seen.
             try? await Task.sleep(for: loaderDuration)
             if case .refused(let reason) = record.status {
                 tradeFailure = reason.message
             } else {
-                successMessage = side.successMessage
-                amountText = ""
+                successMessage = draft.side.successMessage
+                draft.amountText = ""
             }
             await loadWallet()
         } catch {
