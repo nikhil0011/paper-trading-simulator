@@ -4,6 +4,10 @@ A native iOS app for practising BTC/USD trades with pretend money. It shows a li
 
 Swift 6 with strict concurrency, SwiftUI, Swift Charts and SwiftData. iOS 17 or later.
 
+## Demo
+
+[Watch the demo video](https://drive.google.com/file/d/1shIAKg3kdNTQaxUsi_-5e_DoM1QvnCu0/view?usp=sharing) (about 2 and a half minutes).
+
 ## Screenshots
 
 | Trade | Order | History | Empty history |
