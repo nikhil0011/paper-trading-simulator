@@ -6,7 +6,7 @@ struct BalanceRow: View {
 
     var body: some View {
         LabeledContent {
-            Text(verbatim: value)
+            Text(value)
                 .font(.appBodyStrong)
                 .foregroundStyle(Color.primary)
                 .monospacedDigit()

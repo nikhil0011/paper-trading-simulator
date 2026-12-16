@@ -14,7 +14,7 @@ struct AmountField: View {
                 .accessibilityHidden(true)
             HStack(spacing: Spacing.m) {
                 TextField(text: $text) {
-                    Text(verbatim: DisplayFormat.zero(side.amountCurrency))
+                    Text(DisplayFormat.zero(side.amountCurrency))
                         .foregroundStyle(Color(.placeholder))
                 }
                 .font(.appAmount)
@@ -22,7 +22,7 @@ struct AmountField: View {
                 .keyboardType(.decimalPad)
                 .focused(isFocused)
                 .accessibilityLabel(Text(side.amountLabel))
-                Text(verbatim: side.amountCurrency.code)
+                Text(side.amountCurrency.code)
                     .font(.appBodyStrong)
                     .foregroundStyle(Color(.textSecondary))
             }

@@ -47,7 +47,7 @@ struct CandleChart: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(.chartPriceChart))
-        .accessibilityValue(Text(verbatim: latestPrice))
+        .accessibilityValue(Text(latestPrice))
     }
 }
 

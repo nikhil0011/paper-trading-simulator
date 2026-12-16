@@ -30,10 +30,10 @@ struct PriceHeader: View {
 extension PriceHeader {
     @ViewBuilder private var priceText: some View {
         if let price {
-            Text(verbatim: DisplayFormat.usd(price))
+            Text(DisplayFormat.usd(price))
                 .foregroundStyle(isOld ? Color(.textSecondary) : Color.primary)
         } else {
-            Text(verbatim: DisplayFormat.missingValue)
+            Text(DisplayFormat.missingValue)
                 .accessibilityLabel(Text(.tradeNoPrice))
         }
     }

@@ -46,7 +46,7 @@ struct CandleValues: View {
 extension CandleValues {
     private func value(_ title: LocalizedStringResource, _ price: Decimal) -> some View {
         LabeledContent {
-            Text(verbatim: DisplayFormat.usd(price))
+            Text(DisplayFormat.usd(price))
                 .foregroundStyle(Color.primary)
         } label: {
             Text(title)

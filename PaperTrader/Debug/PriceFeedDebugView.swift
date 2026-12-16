@@ -11,7 +11,7 @@
 
         var body: some View {
             VStack(alignment: .leading, spacing: Spacing.l) {
-                Text(verbatim: model.address.absoluteString)
+                Text(model.address.absoluteString)
                     .font(.caption)
                     .textSelection(.enabled)
                 row("State", model.connection)
@@ -20,7 +20,7 @@
                 Text(verbatim: "Last message")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
-                Text(verbatim: model.lastMessage)
+                Text(model.lastMessage)
                     .font(.system(.caption, design: .monospaced))
                     .textSelection(.enabled)
                 Text(verbatim: "Last error")
@@ -49,10 +49,10 @@
     extension PriceFeedDebugView {
         fileprivate func row(_ title: String, _ value: String) -> some View {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: title)
+                Text(title)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Text(verbatim: value)
+                Text(value)
                     .multilineTextAlignment(.trailing)
             }
         }

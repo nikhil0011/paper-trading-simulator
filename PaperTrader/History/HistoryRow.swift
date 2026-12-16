@@ -16,7 +16,7 @@ struct HistoryRow: View {
         VStack(alignment: .leading, spacing: Spacing.s) {
             Text(trade.side.title)
                 .font(.appBodyStrong)
-            Text(verbatim: DisplayFormat.dateTime(trade.executedAt))
+            Text(DisplayFormat.dateTime(trade.executedAt))
                 .font(.appCaption)
                 .foregroundStyle(Color(.textSecondary))
             if let refusal {
