@@ -82,6 +82,8 @@ private struct StubMarket: MarketRepository {
 
     func select(_ interval: CandleInterval) {}
 
+    func reload() async {}
+
     func resume() async {}
 
     func pause() async {}

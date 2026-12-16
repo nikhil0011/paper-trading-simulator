@@ -10,10 +10,18 @@ final class ChartViewModel {
     @ObservationIgnored @Injected(\.marketRepository) private var market
     var window = ChartWindow(interval: .standard)
     var selectedTime: Date?
-    private(set) var candles: [Candle] = []
+    private(set) var viewState = ViewState<[Candle]>.loading
     private var countBeforeZoom: Int?
     // Nil until the user picks one: until then the chart shows what `Market` sends.
     private var chosenInterval: CandleInterval?
+
+    var candles: [Candle] {
+        if case .success(let candles) = viewState {
+            candles
+        } else {
+            []
+        }
+    }
 
     var drawnCandles: [Candle] {
         CandleReduction.reduced(candles, by: window.groupSize, interval: window.interval)
@@ -43,6 +51,9 @@ final class ChartViewModel {
             window.showLatest()
         case .select(let interval):
             await select(interval)
+        case .reload:
+            viewState = .loading
+            await market.reload()
         }
     }
 
@@ -52,6 +63,7 @@ final class ChartViewModel {
         case endZoom
         case showLatest
         case select(CandleInterval)
+        case reload
     }
 }
 
@@ -65,10 +77,20 @@ extension ChartViewModel {
             if set.interval != window.interval {
                 window = ChartWindow(interval: set.interval)
             }
-            candles = set.candles
+            viewState = state(of: set)
             if let newest = set.candles.last {
                 window.update(newest: newest.openTime)
             }
+        }
+    }
+
+    private func state(of set: CandleSet) -> ViewState<[Candle]> {
+        if !set.candles.isEmpty {
+            .success(set.candles)
+        } else if set.loadFailed {
+            .error(ChartText.notLoaded)
+        } else {
+            .empty(EmptyContent(title: ChartText.noCandles))
         }
     }
 
@@ -78,7 +100,7 @@ extension ChartViewModel {
         }
         chosenInterval = interval
         window = ChartWindow(interval: interval)
-        candles = []
+        viewState = .loading
         selectedTime = nil
         await market.select(interval)
     }

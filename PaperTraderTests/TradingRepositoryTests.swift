@@ -14,6 +14,8 @@ private struct FakeMarket: LiveMarket {
 
     func select(_ interval: CandleInterval) {}
 
+    func reload() async {}
+
     func resume() async {}
 
     func pause() async {}

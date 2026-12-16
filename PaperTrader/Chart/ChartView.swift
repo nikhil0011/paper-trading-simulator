@@ -26,12 +26,8 @@ struct ChartView: View {
 
 extension ChartView {
     @ViewBuilder private var content: some View {
-        if model.candles.isEmpty {
-            ProgressView()
-                .frame(maxWidth: .infinity)
-                .frame(height: ChartSize.height)
-                .accessibilityLabel(Text(CommonText.loading))
-        } else {
+        switch model.viewState {
+        case .success:
             VStack(spacing: Spacing.l) {
                 if let candle = model.selectedCandle ?? model.drawnCandles.last {
                     CandleValues(candle: candle, interval: model.window.interval)
@@ -39,7 +35,31 @@ extension ChartView {
                 chart
                     .frame(height: ChartSize.height)
             }
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .frame(height: ChartSize.height)
+                .accessibilityLabel(Text(CommonText.loading))
+        case .empty(let empty):
+            message(empty.title)
+        case .error(let error):
+            message(error)
         }
+    }
+
+    private func message(_ title: LocalizedStringResource) -> some View {
+        VStack(spacing: Spacing.l) {
+            Text(title)
+                .multilineTextAlignment(.center)
+            Button {
+                Task {
+                    await model.onAction(.reload)
+                }
+            } label: {
+                Text(CommonText.tryAgain)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: ChartSize.height)
     }
 
     private var chart: some View {

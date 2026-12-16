@@ -17,9 +17,15 @@ private actor Gate {
     }
 
     func pause(_ duration: Duration) async {
-        await withCheckedContinuation {
-            held = $0
-            waitOutput.yield(duration)
+        await withTaskCancellationHandler {
+            await withCheckedContinuation {
+                held = $0
+                waitOutput.yield(duration)
+            }
+        } onCancel: {
+            Task {
+                await open()
+            }
         }
     }
 
@@ -163,8 +169,63 @@ struct MarketSessionTests {
 
         await setup.gate.open()
 
-        #expect(await candles.next()?.candles.count == 3)
+        var latest = await candles.next()
+        while latest?.candles.isEmpty == true {
+            latest = await candles.next()
+        }
+        #expect(latest?.candles.count == 3)
         #expect(await setup.transport.requests.count == 2)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func aFailedFirstLoadSaysSo() async {
+        let setup = Setup([.status(500)], candles: unreachable())
+        var candles = setup.session.candles.makeAsyncIterator()
+
+        await setup.session.resume()
+
+        let set = await candles.next()
+        #expect(set?.loadFailed == true)
+        #expect(set?.candles.isEmpty == true)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadingAsksForTheHistoryAgain() async {
+        let setup = Setup(candles: unreachable())
+        var candles = setup.session.candles.makeAsyncIterator()
+        await setup.session.resume()
+        _ = await candles.next()
+
+        await setup.session.reload()
+        _ = await candles.next()
+
+        #expect(await setup.transport.requests.count == 2)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadingDoesNotSitOutTheRetryWait() async {
+        let setup = Setup([.status(500), ok], candles: unreachable())
+        var candles = setup.session.candles.makeAsyncIterator()
+        var waits = setup.gate.waits.makeAsyncIterator()
+        await setup.session.resume()
+        _ = await waits.next()
+
+        await setup.session.reload()
+
+        var latest = await candles.next()
+        while latest?.candles.isEmpty == true {
+            latest = await candles.next()
+        }
+        #expect(latest?.candles.count == 3)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func reloadingWhilePausedLoadsNothing() async {
+        let setup = Setup()
+
+        await setup.session.reload()
+
+        #expect(await setup.transport.requests.isEmpty)
     }
 
     @Test(.timeLimit(.minutes(1)))

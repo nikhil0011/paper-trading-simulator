@@ -6,6 +6,7 @@ actor CandleSync {
     nonisolated let candles: AsyncStream<CandleSet>
     private(set) var load: Task<Void, Never>?
     private(set) var latestLoadNumber = 0
+    private var retryWait: Task<Void, Never>?
     private let output: AsyncStream<CandleSet>.Continuation
     private(set) var interval: CandleInterval
     private let loader: CandleLoader
@@ -35,6 +36,12 @@ actor CandleSync {
 
     func stopRetrying() {
         latestLoadNumber += 1
+        retryWait?.cancel()
+    }
+
+    func reload() {
+        retryWait?.cancel()
+        loadOverREST()
     }
 
     func mergeLiveCandle(_ data: Data) async {
@@ -71,9 +78,33 @@ extension CandleSync {
                 publish(set)
                 return
             }
-            try? await sleep(Backoff.standard.delay(forFailures: failures))
+            guard loadNumber == latestLoadNumber else {
+                return
+            }
+            await publishFailureIfNothingSaved()
+            await wait(Backoff.standard.delay(forFailures: failures))
             failures += 1
         }
+    }
+
+    private func publishFailureIfNothingSaved() async {
+        let asked = interval
+        if await loader.saved(for: .btcUSD, interval: asked) == nil {
+            publish(CandleSet(candles: [], interval: asked, loadFailed: true))
+        }
+    }
+
+    private func wait(_ delay: Duration) async {
+        let sleep = sleep
+        let waiting = Task {
+            do {
+                try await sleep(delay)
+            } catch {
+                return
+            }
+        }
+        retryWait = waiting
+        await waiting.value
     }
 
     private func fetch() async -> CandleSet? {

@@ -6,6 +6,7 @@ protocol MarketRepository: Sendable {
     func candles() async -> AsyncStream<CandleSet>
     func connections() async -> AsyncStream<ConnectionState>
     func select(_ interval: CandleInterval) async
+    func reload() async
     func resume() async
     func pause() async
 }
@@ -35,6 +36,10 @@ actor LiveMarketRepository: MarketRepository {
 
     func select(_ interval: CandleInterval) async {
         await market.select(interval)
+    }
+
+    func reload() async {
+        await market.reload()
     }
 
     func resume() async {

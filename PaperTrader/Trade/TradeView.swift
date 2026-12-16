@@ -9,7 +9,7 @@ struct TradeView: View {
             ScreenContainer(
                 state: model.viewState,
                 reload: {
-                    await model.onAction(.load)
+                    await model.onAction(.refresh)
                 },
                 content: { wallet in
                     TradeContentView(wallet: wallet, model: model)
@@ -23,6 +23,19 @@ struct TradeView: View {
             .animation(.default, value: model.successMessage)
             .navigationTitle(Text(TradeText.title))
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        HistoryView()
+                    } label: {
+                        Label {
+                            Text(HistoryText.title)
+                        } icon: {
+                            Image(systemName: AppSymbol.history)
+                        }
+                    }
+                }
+            }
         }
         .font(.appBody)
         .task {

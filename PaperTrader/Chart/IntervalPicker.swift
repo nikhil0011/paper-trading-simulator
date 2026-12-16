@@ -9,6 +9,7 @@ struct IntervalPicker: View {
         Picker(selection: Binding(get: { selected }, set: select)) {
             ForEach(CandleInterval.allCases, id: \.self) { interval in
                 Text(interval.title)
+                    .accessibilityLabel(Text(interval.spokenTitle))
             }
         } label: {
             Text(ChartText.interval)

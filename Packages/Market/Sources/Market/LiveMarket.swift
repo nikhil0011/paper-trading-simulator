@@ -9,6 +9,8 @@ public protocol LiveMarket: Sendable {
     /// The state of the price connection, for one long-lived reader, like `candles`.
     var connections: AsyncStream<ConnectionState> { get }
     func select(_ interval: CandleInterval) async
+    /// Loads the candle history again. Does nothing while paused.
+    func reload() async
     func resume() async
     func pause() async
     /// `nil` unless the price is fresh.

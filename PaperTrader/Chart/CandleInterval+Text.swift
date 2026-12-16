@@ -11,4 +11,14 @@ extension CandleInterval {
         case .oneDay: ChartText.oneDay
         }
     }
+
+    var spokenTitle: LocalizedStringResource {
+        switch self {
+        case .oneMinute: ChartText.oneMinuteSpoken
+        case .fiveMinutes: ChartText.fiveMinutesSpoken
+        case .fifteenMinutes: ChartText.fifteenMinutesSpoken
+        case .oneHour: ChartText.oneHourSpoken
+        case .oneDay: ChartText.oneDaySpoken
+        }
+    }
 }

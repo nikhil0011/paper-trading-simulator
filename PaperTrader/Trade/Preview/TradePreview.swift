@@ -110,6 +110,8 @@
 
         func select(_ interval: CandleInterval) {}
 
+        func reload() {}
+
         func resume() {}
 
         func pause() {}

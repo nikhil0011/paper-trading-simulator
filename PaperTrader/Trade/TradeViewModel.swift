@@ -60,6 +60,9 @@ final class TradeViewModel {
         switch action {
         case .load:
             await loadWallet()
+        case .refresh:
+            await loadWallet()
+            await market.reload()
         case .watchPrice:
             await watchPrice()
         case .watchConnection:
@@ -73,6 +76,7 @@ final class TradeViewModel {
 
     enum Action {
         case load
+        case refresh
         case watchPrice
         case watchConnection
         case submit

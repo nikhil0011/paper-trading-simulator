@@ -16,12 +16,21 @@ struct CandleValues: View {
         VStack(alignment: .leading, spacing: Spacing.xs) {
             Text(candle.openTime, format: timeFormat)
                 .foregroundStyle(Color(.textSecondary))
-            Grid(alignment: .leading, horizontalSpacing: Spacing.l, verticalSpacing: Spacing.xs) {
-                GridRow {
+            ViewThatFits(in: .horizontal) {
+                Grid(alignment: .leading, horizontalSpacing: Spacing.l, verticalSpacing: Spacing.xs)
+                {
+                    GridRow {
+                        value(ChartText.open, candle.open)
+                        value(ChartText.high, candle.high)
+                    }
+                    GridRow {
+                        value(ChartText.low, candle.low)
+                        value(ChartText.close, candle.close)
+                    }
+                }
+                VStack(spacing: Spacing.xs) {
                     value(ChartText.open, candle.open)
                     value(ChartText.high, candle.high)
-                }
-                GridRow {
                     value(ChartText.low, candle.low)
                     value(ChartText.close, candle.close)
                 }

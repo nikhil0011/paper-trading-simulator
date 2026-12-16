@@ -1,7 +1,198 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "1 day" : {
 
+    },
+    "1 hour" : {
+
+    },
+    "1 minute" : {
+
+    },
+    "15 minutes" : {
+
+    },
+    "15m" : {
+
+    },
+    "1D" : {
+
+    },
+    "1h" : {
+
+    },
+    "1m" : {
+
+    },
+    "5 minutes" : {
+
+    },
+    "5m" : {
+
+    },
+    "Amount in BTC" : {
+
+    },
+    "Amount in USD" : {
+
+    },
+    "BTC balance" : {
+
+    },
+    "BTC price" : {
+
+    },
+    "Bitcoin" : {
+
+    },
+    "Bitcoin bought." : {
+
+    },
+    "Bitcoin sold." : {
+
+    },
+    "Buy" : {
+
+    },
+    "Buy Bitcoin" : {
+
+    },
+    "Close" : {
+
+    },
+    "Connected" : {
+
+    },
+    "Connecting" : {
+
+    },
+    "Disconnected" : {
+
+    },
+    "Dollars" : {
+
+    },
+    "Done" : {
+
+    },
+    "Enter a number." : {
+
+    },
+    "Enter an amount above zero." : {
+
+    },
+    "Enter an amount." : {
+
+    },
+    "High" : {
+
+    },
+    "History" : {
+
+    },
+    "Interval" : {
+
+    },
+    "Latest" : {
+
+    },
+    "Loading" : {
+
+    },
+    "Low" : {
+
+    },
+    "No candles to show." : {
+
+    },
+    "No price yet" : {
+
+    },
+    "No trades yet" : {
+
+    },
+    "Not enough bitcoin." : {
+
+    },
+    "Not enough dollars." : {
+
+    },
+    "Old price" : {
+
+    },
+    "Open" : {
+
+    },
+    "Portfolio value" : {
+
+    },
+    "Price" : {
+
+    },
+    "Price chart" : {
+
+    },
+    "Profit or loss" : {
+
+    },
+    "Reconnecting" : {
+
+    },
+    "Refused" : {
+
+    },
+    "Sell" : {
+
+    },
+    "Sell Bitcoin" : {
+
+    },
+    "Side" : {
+
+    },
+    "The amount is too small to trade." : {
+
+    },
+    "The chart could not be loaded." : {
+
+    },
+    "The price is old. Waiting for a new one." : {
+
+    },
+    "The trade could not be saved." : {
+
+    },
+    "This trade was already made." : {
+
+    },
+    "Time" : {
+
+    },
+    "Too many decimal places." : {
+
+    },
+    "Trade" : {
+
+    },
+    "Try again" : {
+
+    },
+    "USD balance" : {
+
+    },
+    "Waiting for a live price." : {
+
+    },
+    "Your buys and sells appear here." : {
+
+    },
+    "Your trades could not be loaded." : {
+
+    },
+    "Your wallet could not be opened." : {
+
+    }
   },
   "version" : "1.0"
 }

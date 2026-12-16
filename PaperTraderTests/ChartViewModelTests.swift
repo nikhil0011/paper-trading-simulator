@@ -9,6 +9,7 @@ import Testing
 
 private struct CandleMarket: MarketRepository {
     let count: Int
+    var loadFailed = false
 
     func candles() -> AsyncStream<CandleSet> {
         let candles = (0..<count).map { minute in
@@ -23,7 +24,9 @@ private struct CandleMarket: MarketRepository {
             )
         }
         return AsyncStream { output in
-            output.yield(CandleSet(candles: candles, interval: .standard))
+            output.yield(
+                CandleSet(candles: candles, interval: .standard, loadFailed: loadFailed)
+            )
             output.finish()
         }
     }
@@ -37,6 +40,8 @@ private struct CandleMarket: MarketRepository {
     }
 
     func select(_ interval: CandleInterval) {}
+
+    func reload() {}
 
     func resume() {}
 
@@ -102,5 +107,25 @@ struct ChartViewModelTests {
         // The stub only has one-minute candles, which are now the wrong ones.
         await model.onAction(.watchCandles)
         #expect(model.candles.isEmpty)
+    }
+
+    @Test func aFailedLoadShowsAnErrorAndCanBeTriedAgain() async {
+        Container.shared.marketRepository.register { CandleMarket(count: 0, loadFailed: true) }
+        let model = ChartViewModel()
+
+        await model.onAction(.watchCandles)
+        #expect(model.viewState == .error(ChartText.notLoaded))
+        await model.onAction(.reload)
+
+        #expect(model.viewState == .loading)
+    }
+
+    @Test func anEmptyHistoryIsNotAnError() async {
+        Container.shared.marketRepository.register { CandleMarket(count: 0) }
+        let model = ChartViewModel()
+
+        await model.onAction(.watchCandles)
+
+        #expect(model.viewState == .empty(EmptyContent(title: ChartText.noCandles)))
     }
 }

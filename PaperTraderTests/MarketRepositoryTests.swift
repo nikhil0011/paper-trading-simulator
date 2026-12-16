@@ -22,6 +22,8 @@ private actor RecordingMarket: LiveMarket {
 
     func select(_ interval: CandleInterval) {}
 
+    func reload() {}
+
     func resume() {
         calls.append("resume")
     }

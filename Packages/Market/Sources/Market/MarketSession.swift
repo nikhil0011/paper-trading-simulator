@@ -83,6 +83,13 @@ public actor MarketSession: LiveMarket {
         await candleSync.loadOverREST()
     }
 
+    public func reload() async {
+        guard priceListening != nil else {
+            return
+        }
+        await candleSync.reload()
+    }
+
     public func priceForTrade() async -> PriceSnapshot? {
         await tracker.freshPrice()
     }
