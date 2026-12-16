@@ -4,6 +4,12 @@ A native iOS app for practising BTC/USD trades with pretend money. It shows a li
 
 Swift 6 with strict concurrency, SwiftUI, Swift Charts and SwiftData. iOS 17 or later.
 
+## Screenshots
+
+| Trade | Order | History | Empty history |
+|---|---|---|---|
+| ![Trade screen with live price and chart](docs/screenshots/01-trade.png) | ![Buy order with an amount entered](docs/screenshots/02-order.png) | ![History with a buy and a sell](docs/screenshots/03-history.png) | ![History with no trades](docs/screenshots/04-history-empty.png) |
+
 ## Build and run
 
 You need Xcode 26.2 (the version CI uses) and a network connection. The price feed is a public exchange API, so there is no key to set up.
