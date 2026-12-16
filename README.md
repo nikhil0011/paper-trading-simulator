@@ -6,7 +6,8 @@ Swift 6 with strict concurrency, SwiftUI, Swift Charts and SwiftData. iOS 17 or 
 
 ## Demo
 
-[Watch the demo video](https://drive.google.com/file/d/1shIAKg3kdNTQaxUsi_-5e_DoM1QvnCu0/view?usp=sharing) (about 2 and a half minutes).
+- [App demo](https://drive.google.com/file/d/1shIAKg3kdNTQaxUsi_-5e_DoM1QvnCu0/view?usp=sharing) (about 2 and a half minutes).
+- [Code walkthrough](https://www.loom.com/share/03f91035c97442febe0d213fea6fb2cc)
 
 ## Screenshots
 
