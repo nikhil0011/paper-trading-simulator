@@ -121,7 +121,7 @@ struct TradeViewModelTests {
         let model = viewModel(wallets: [.failure(CannotOpen()), .success(.starting)])
 
         await model.onAction(.load)
-        #expect(model.viewState == .error(TradeText.walletNotOpened))
+        #expect(model.viewState == .error(.tradeWalletNotOpened))
         await model.onAction(.load)
 
         #expect(model.viewState == .success(.starting))
@@ -194,7 +194,7 @@ struct TradeViewModelTests {
 
         #expect(model.draft.amountText.isEmpty)
         #expect(model.tradeFailure == nil)
-        #expect(model.successMessage == TradeText.bought)
+        #expect(model.successMessage == .tradeBought)
 
         await model.onAction(.dismissSuccess)
         #expect(model.successMessage == nil)

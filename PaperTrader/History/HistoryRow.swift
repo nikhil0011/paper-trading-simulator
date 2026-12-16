@@ -21,7 +21,7 @@ struct HistoryRow: View {
                 .foregroundStyle(Color(.textSecondary))
             if let refusal {
                 Label {
-                    Text(HistoryText.refused)
+                    Text(.historyRefused)
                 } icon: {
                     Image(systemName: AppSymbol.refused)
                 }
@@ -31,17 +31,17 @@ struct HistoryRow: View {
                     .foregroundStyle(Color(.textSecondary))
             }
             if let amount = trade.btcAmount {
-                BalanceRow(title: HistoryText.btc, value: DisplayFormat.btc(amount.amount))
+                BalanceRow(title: .historyBtc, value: DisplayFormat.btc(amount.amount))
             }
             if let amount = trade.usdAmount {
-                BalanceRow(title: HistoryText.usd, value: DisplayFormat.usd(amount.amount))
+                BalanceRow(title: .historyUsd, value: DisplayFormat.usd(amount.amount))
             }
             if refusal == nil, let price = trade.price {
-                BalanceRow(title: HistoryText.price, value: DisplayFormat.usd(price))
+                BalanceRow(title: .historyPrice, value: DisplayFormat.usd(price))
             }
             if let profit = trade.realisedProfit {
                 BalanceRow(
-                    title: HistoryText.profit,
+                    title: .historyProfit,
                     value: DisplayFormat.signedUSD(profit.amount)
                 )
             }

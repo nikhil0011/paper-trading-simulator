@@ -39,7 +39,7 @@ extension ChartView {
             ProgressView()
                 .frame(maxWidth: .infinity)
                 .frame(height: ChartSize.height)
-                .accessibilityLabel(Text(CommonText.loading))
+                .accessibilityLabel(Text(.commonLoading))
         case .empty(let empty):
             message(empty.title)
         case .error(let error):
@@ -56,7 +56,7 @@ extension ChartView {
                     await model.onAction(.reload)
                 }
             } label: {
-                Text(CommonText.tryAgain)
+                Text(.commonTryAgain)
             }
         }
         .frame(maxWidth: .infinity, minHeight: ChartSize.height)
@@ -102,7 +102,7 @@ extension ChartView {
             }
         } label: {
             Label {
-                Text(ChartText.latest)
+                Text(.chartLatest)
             } icon: {
                 Image(systemName: AppSymbol.latest)
             }

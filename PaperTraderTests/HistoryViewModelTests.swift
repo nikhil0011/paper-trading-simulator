@@ -73,7 +73,7 @@ struct HistoryViewModelTests {
         #expect(
             model.viewState
                 == .empty(
-                    EmptyContent(title: HistoryText.empty, message: HistoryText.emptyMessage)
+                    EmptyContent(title: .historyEmpty, message: .historyEmptyMessage)
                 )
         )
     }
@@ -83,6 +83,6 @@ struct HistoryViewModelTests {
 
         await model.onAction(.load)
 
-        #expect(model.viewState == .error(HistoryText.notLoaded))
+        #expect(model.viewState == .error(.historyNotLoaded))
     }
 }

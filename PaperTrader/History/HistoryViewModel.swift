@@ -26,10 +26,10 @@ extension HistoryViewModel {
             let trades = try await trading.trades()
             viewState =
                 trades.isEmpty
-                ? .empty(EmptyContent(title: HistoryText.empty, message: HistoryText.emptyMessage))
+                ? .empty(EmptyContent(title: .historyEmpty, message: .historyEmptyMessage))
                 : .success(trades.reversed())
         } catch {
-            viewState = .error(HistoryText.notLoaded)
+            viewState = .error(.historyNotLoaded)
         }
     }
 }

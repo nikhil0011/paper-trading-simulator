@@ -8,7 +8,7 @@ enum BlockedReason: Equatable {
 
     var message: LocalizedStringResource {
         switch self {
-        case .emptyAmount: TradeText.enterAmount
+        case .emptyAmount: .tradeEnterAmount
         case .invalidAmount(let error): error.message
         case .refused(let error): error.message
         }

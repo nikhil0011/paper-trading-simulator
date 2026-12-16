@@ -32,7 +32,7 @@ struct LoadingButton: View {
         .allowsHitTesting(!isLoading)
         .animation(.default, value: isLoading)
         .accessibilityLabel(Text(title))
-        .accessibilityValue(isLoading ? Text(CommonText.loading) : Text(verbatim: ""))
+        .accessibilityValue(isLoading ? Text(.commonLoading) : Text(verbatim: ""))
     }
 
     init(

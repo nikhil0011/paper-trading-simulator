@@ -88,9 +88,9 @@ extension ChartViewModel {
         if !set.candles.isEmpty {
             .success(set.candles)
         } else if set.loadFailed {
-            .error(ChartText.notLoaded)
+            .error(.chartNotLoaded)
         } else {
-            .empty(EmptyContent(title: ChartText.noCandles))
+            .empty(EmptyContent(title: .chartNoCandles))
         }
     }
 

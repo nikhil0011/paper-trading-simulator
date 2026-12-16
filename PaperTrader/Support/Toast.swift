@@ -19,6 +19,6 @@ struct Toast: View {
 }
 
 #Preview {
-    Toast(message: TradeText.bought)
+    Toast(message: .tradeBought)
         .padding(Spacing.xxl)
 }

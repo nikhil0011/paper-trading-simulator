@@ -34,7 +34,7 @@ struct OrderForm: View {
                 Button {
                     isAmountFocused = false
                 } label: {
-                    Text(CommonText.done)
+                    Text(.commonDone)
                 }
             }
         }

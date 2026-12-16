@@ -19,6 +19,6 @@ struct BalanceRow: View {
 }
 
 #Preview {
-    BalanceRow(title: TradeText.usdBalance, value: DisplayFormat.usd(10_000))
+    BalanceRow(title: .tradeUsdBalance, value: DisplayFormat.usd(10_000))
         .padding(Spacing.xl)
 }

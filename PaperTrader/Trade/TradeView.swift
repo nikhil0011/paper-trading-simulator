@@ -21,7 +21,7 @@ struct TradeView: View {
                 toast
             }
             .animation(.default, value: model.successMessage)
-            .navigationTitle(Text(TradeText.title))
+            .navigationTitle(Text(.tradeTitle))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -29,7 +29,7 @@ struct TradeView: View {
                         HistoryView()
                     } label: {
                         Label {
-                            Text(HistoryText.title)
+                            Text(.historyTitle)
                         } icon: {
                             Image(systemName: AppSymbol.history)
                         }

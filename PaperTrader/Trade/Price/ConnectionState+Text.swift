@@ -4,10 +4,10 @@ import Market
 extension ConnectionState {
     var label: LocalizedStringResource {
         switch self {
-        case .connecting: TradeText.connecting
-        case .connected: TradeText.connected
-        case .reconnecting: TradeText.reconnecting
-        case .failed: TradeText.disconnected
+        case .connecting: .tradeConnecting
+        case .connected: .tradeConnected
+        case .reconnecting: .tradeReconnecting
+        case .failed: .tradeDisconnected
         }
     }
 

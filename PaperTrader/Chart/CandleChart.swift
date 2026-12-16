@@ -46,7 +46,7 @@ struct CandleChart: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(ChartText.priceChart))
+        .accessibilityLabel(Text(.chartPriceChart))
         .accessibilityValue(Text(verbatim: latestPrice))
     }
 }
@@ -88,7 +88,7 @@ extension CandleChart {
     }
 
     private var latestPrice: String {
-        candles.last.map { DisplayFormat.usd($0.close) } ?? TradeText.missingValue
+        candles.last.map { DisplayFormat.usd($0.close) } ?? DisplayFormat.missingValue
     }
 
     // Up: an outline, so it differs from down by shape as well as colour.

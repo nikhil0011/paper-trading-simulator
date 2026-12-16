@@ -8,17 +8,18 @@ struct BalanceCard: View {
     var body: some View {
         VStack(spacing: Spacing.l) {
             BalanceRow(
-                title: TradeText.usdBalance,
+                title: .tradeUsdBalance,
                 value: DisplayFormat.usd(wallet.usdBalance.amount)
             )
             BalanceRow(
-                title: TradeText.btcBalance,
+                title: .tradeBtcBalance,
                 value: DisplayFormat.btc(wallet.btcBalance.amount)
             )
             Divider()
             BalanceRow(
-                title: TradeText.portfolioValue,
-                value: portfolioValue.map { DisplayFormat.usd($0.amount) } ?? TradeText.missingValue
+                title: .tradePortfolioValue,
+                value: portfolioValue.map { DisplayFormat.usd($0.amount) }
+                    ?? DisplayFormat.missingValue
             )
         }
         .card()

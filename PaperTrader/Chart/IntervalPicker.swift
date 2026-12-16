@@ -12,7 +12,7 @@ struct IntervalPicker: View {
                     .accessibilityLabel(Text(interval.spokenTitle))
             }
         } label: {
-            Text(ChartText.interval)
+            Text(.chartInterval)
         }
         .pickerStyle(.segmented)
     }

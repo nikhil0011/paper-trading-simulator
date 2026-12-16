@@ -20,19 +20,19 @@ struct CandleValues: View {
                 Grid(alignment: .leading, horizontalSpacing: Spacing.l, verticalSpacing: Spacing.xs)
                 {
                     GridRow {
-                        value(ChartText.open, candle.open)
-                        value(ChartText.high, candle.high)
+                        value(.chartOpen, candle.open)
+                        value(.chartHigh, candle.high)
                     }
                     GridRow {
-                        value(ChartText.low, candle.low)
-                        value(ChartText.close, candle.close)
+                        value(.chartLow, candle.low)
+                        value(.chartClose, candle.close)
                     }
                 }
                 VStack(spacing: Spacing.xs) {
-                    value(ChartText.open, candle.open)
-                    value(ChartText.high, candle.high)
-                    value(ChartText.low, candle.low)
-                    value(ChartText.close, candle.close)
+                    value(.chartOpen, candle.open)
+                    value(.chartHigh, candle.high)
+                    value(.chartLow, candle.low)
+                    value(.chartClose, candle.close)
                 }
             }
         }

@@ -14,7 +14,7 @@ struct ScreenContainer<Value: Equatable, Content: View>: View {
                     .padding(Spacing.xl)
             case .loading:
                 ProgressView()
-                    .accessibilityLabel(Text(CommonText.loading))
+                    .accessibilityLabel(Text(.commonLoading))
                     .containerRelativeFrame(.vertical)
             case .empty(let empty):
                 emptyView(empty)
@@ -69,7 +69,7 @@ extension ScreenContainer {
                 Image(systemName: AppSymbol.retry)
             }
         } actions: {
-            button(CommonText.tryAgain, action: reload)
+            button(.commonTryAgain, action: reload)
         }
     }
 

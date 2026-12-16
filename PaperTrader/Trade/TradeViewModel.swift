@@ -90,7 +90,7 @@ extension TradeViewModel {
             let wallet = try await trading.wallet()
             viewState = .success(wallet)
         } catch {
-            viewState = .error(TradeText.walletNotOpened)
+            viewState = .error(.tradeWalletNotOpened)
         }
     }
 
@@ -124,7 +124,7 @@ extension TradeViewModel {
             }
             await loadWallet()
         } catch {
-            tradeFailure = TradeText.tradeNotSaved
+            tradeFailure = .tradeTradeNotSaved
         }
     }
 

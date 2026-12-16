@@ -4,29 +4,29 @@ import Model
 extension TradeSide {
     var title: LocalizedStringResource {
         switch self {
-        case .buy: TradeText.buy
-        case .sell: TradeText.sell
+        case .buy: .tradeBuy
+        case .sell: .tradeSell
         }
     }
 
     var submitTitle: LocalizedStringResource {
         switch self {
-        case .buy: TradeText.buyBitcoin
-        case .sell: TradeText.sellBitcoin
+        case .buy: .tradeBuyBitcoin
+        case .sell: .tradeSellBitcoin
         }
     }
 
     var successMessage: LocalizedStringResource {
         switch self {
-        case .buy: TradeText.bought
-        case .sell: TradeText.sold
+        case .buy: .tradeBought
+        case .sell: .tradeSold
         }
     }
 
     var amountLabel: LocalizedStringResource {
         switch self {
-        case .buy: TradeText.amountInUSD
-        case .sell: TradeText.amountInBTC
+        case .buy: .tradeAmountInUSD
+        case .sell: .tradeAmountInBTC
         }
     }
 

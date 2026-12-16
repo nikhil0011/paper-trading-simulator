@@ -19,7 +19,7 @@ struct HistoryView: View {
             }
         )
         .background(Color(.screenBackground))
-        .navigationTitle(Text(HistoryText.title))
+        .navigationTitle(Text(.historyTitle))
         .task {
             await model.onAction(.load)
         }

@@ -114,7 +114,7 @@ struct ChartViewModelTests {
         let model = ChartViewModel()
 
         await model.onAction(.watchCandles)
-        #expect(model.viewState == .error(ChartText.notLoaded))
+        #expect(model.viewState == .error(.chartNotLoaded))
         await model.onAction(.reload)
 
         #expect(model.viewState == .loading)
@@ -126,6 +126,6 @@ struct ChartViewModelTests {
 
         await model.onAction(.watchCandles)
 
-        #expect(model.viewState == .empty(EmptyContent(title: ChartText.noCandles)))
+        #expect(model.viewState == .empty(EmptyContent(title: .chartNoCandles)))
     }
 }

@@ -8,7 +8,7 @@ struct PriceHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.m) {
-            Text(TradeText.btcPrice)
+            Text(.tradeBtcPrice)
                 .font(.appCaption)
                 .foregroundStyle(Color(.textSecondary))
             priceText
@@ -17,7 +17,7 @@ struct PriceHeader: View {
             HStack(spacing: Spacing.l) {
                 statusLabel(connection.label, symbol: connection.symbolName)
                 if isOld {
-                    statusLabel(TradeText.oldPrice, symbol: AppSymbol.oldPrice)
+                    statusLabel(.tradeOldPrice, symbol: AppSymbol.oldPrice)
                 }
             }
             .font(.appCaption)
@@ -33,8 +33,8 @@ extension PriceHeader {
             Text(verbatim: DisplayFormat.usd(price))
                 .foregroundStyle(isOld ? Color(.textSecondary) : Color.primary)
         } else {
-            Text(verbatim: TradeText.missingValue)
-                .accessibilityLabel(Text(TradeText.noPrice))
+            Text(verbatim: DisplayFormat.missingValue)
+                .accessibilityLabel(Text(.tradeNoPrice))
         }
     }
 

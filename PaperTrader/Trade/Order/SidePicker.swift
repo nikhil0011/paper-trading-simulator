@@ -10,7 +10,7 @@ struct SidePicker: View {
                 Text(side.title)
             }
         } label: {
-            Text(TradeText.side)
+            Text(.tradeSide)
         }
         .pickerStyle(.segmented)
     }
